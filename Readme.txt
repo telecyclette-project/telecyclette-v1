@@ -1,0 +1,1 @@
+Applicazione per smartphone Android con le librerie standard di webrtc NON moficate per avere un bitrate variabile.
