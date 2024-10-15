@@ -1,0 +1,15 @@
+doctype html
+html(lang="en")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport", content="width=device-width, initial-scale=1.0")
+        title Telecyclette - Login
+
+    body
+        div(id="login-page")
+            h1 Telecyclette Login Page
+            form(action="/telecyclette/admin/login", method="POST")
+                input(type="text" required name="username" id="user" placeholder="Username")
+                input(type="password" required name="password" id="pass" placeholder="Password")
+                button(type="submit" id="sendBtn") Login
+            label(id="errorLabel" style="color:red;") #{errorMessage}

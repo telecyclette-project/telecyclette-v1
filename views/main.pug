@@ -1,0 +1,53 @@
+doctype html
+head
+  meta(charset='UTF-8')
+  meta(name='viewport' content='width=device-width, initial-scale=1.0')
+  title Telecyclette - Users
+  script(type="text/javascript" src=`${process.env.HTML_PATH}/js/mainPage.js`)
+  
+body
+    div(id='content-page')
+        h1 Users
+        hr(style='width:100%;text-align:left;margin-left:0')
+        form(action="/telecyclette/admin/user/add", method="GET")
+            button(type="submit") Add New User
+        hr(style='width:100%;text-align:left;margin-left:0')
+        table#users-table
+            tr
+                th UserID
+                th Username
+                th Role
+                th Actions
+                th Connected to
+            if users.length > 0 && users[0] !== null
+                each user in users
+                    tr
+                        td #{user.userid}
+                        td #{user.username}
+                        td #{user.role}
+                        td
+                            form(action="/telecyclette/admin/user/edit", method="GET", style="display: inline-block; margin-right: 10px;")
+                                input(type="text", hidden, name="userid", value=user.userid)
+                                input(type="text", hidden, name="username", value=user.username)
+                                input(type="text", hidden, name="roleChoice", value=user.role)
+                                button#editBtn(type="submit") Edit
+                            button#dialogBtn(onclick=`openDlg(\"${user.userid}\")`, style="display: inline-block;") Delete
+                        td #{user.streamto}
+
+            else
+                tr
+                    td ProvaID
+                    td Prova
+                    td NULL
+                    td
+                        button Edit
+                    td 
+                        button Delete
+        label(id='error'  style="color:red;") #{errorMessage}
+        dialog#deleteDialog
+            form(action="/telecyclette/admin/user?_method=DELETE", method="POST")
+                input#dialogInput(type="text" hidden name="userid")
+                label#deleteLbl(style="color:red;")
+                div
+                    button(value="cancel" formmethod="dialog" style="margin-right:10px;") Back
+                    button(id="confirmBtn" value="default") Confirm

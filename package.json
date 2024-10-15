@@ -1,0 +1,37 @@
+{
+  "name": "telecyclette",
+  "version": "3.1.5",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "test": "mocha",
+    "start": "nodemon app.js",
+    "start_dev": "pm2 start ecosystem.config.js --only Telecyclette_Dev",
+    "start_prod": "pm2 start ecosystem.config.js --only Telecyclette_Prod",
+    "start_all": "pm2 start ecosystem.config.js",
+    "replace": "rm public/prod/js/$npm_config_file && cp public/dev/js/$npm_config_file public/prod/js/"
+  },
+  "author": "Saverio Perrone",
+  "license": "ISC",
+  "devDependencies": {
+    "chai": "^4.3.8",
+    "jsdoc": "^4.0.2",
+    "mocha": "^10.2.0",
+    "nodemon": "^3.0.1",
+    "sinon": "^15.2.0",
+    "socket.io-client": "^4.7.5"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "connect-flash": "^0.1.1",
+    "connect-pg-simple": "^9.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.11.1",
+    "pug": "^3.0.2",
+    "socket.io": "^4.7.2"
+  }
+}

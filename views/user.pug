@@ -1,0 +1,51 @@
+doctype html
+html(lang="en")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport", content="width=device-width, initial-scale=1.0")
+        title Telecyclette - User 
+        link(rel="stylesheet" type="text/css" href=`${process.env.HTML_PATH}/css/user.css`)
+    body
+        h1#page-title #{title}
+        .parent
+            .child
+                label(for='userid') UserID
+                label(for='user') Username
+                label(for='pass') Password
+                label(for='roleSlct') Role
+                label(for='connSlct') Connects to
+            .child
+                form#form(action=`/telecyclette/admin/user?_method=${method}`, method="POST")
+                    input(type="text" hidden name="originalID" value=originalID)
+                    input#userid(type='text' placeholder='id1234' required name='userid' value=userid)
+                    input#user(type='text' placeholder='client1' required name='username' value=username)
+                    input#pass(type='password' placeholder='12345678' required name='password')
+                    -
+                        var roles = ['admin', 'buddy', 'ret home']
+                    select#roleSlct(name="roleChoice")
+                        if role
+                            each r in roles
+                                if r === role 
+                                    option(value=`${r}` selected) #{r}
+                                else
+                                    option(value=`${r}`) #{r}
+                        else
+                            each r in roles
+                                option(value=`${r}`) #{r}
+                    
+                    select#connSlct(name="streamToChoice")
+                        if streamto.length > 0 && streamto[0] !== null
+                            option(value="NULL" selected) --
+                            each user in streamto
+                                option(value=`${user.userid}`) #{user.username}
+                        else
+                            option(value="NULL" selected) No users available
+            br
+            .child1 
+                form(action="/telecyclette/admin/users", method="GET")
+                        button#backBtn(type="submit") Back
+            .child1
+                button#sendBtnN(type='submit' form="form") #{sendBtnName}
+            br
+            .child1
+                label.errorLbl(id='error-edit/add'  style="color:red;") #{errorMessage}

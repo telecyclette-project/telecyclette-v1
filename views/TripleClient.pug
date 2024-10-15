@@ -1,0 +1,34 @@
+doctype html
+html(lang="en")
+    head
+    meta(charset='UTF-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1.0')
+    title WebRTC Client
+    style()
+    script(src="https://cdn.socket.io/4.7.4/socket.io.min.js")
+    script(type="text/javascript" src=`${process.env.HTML_PATH}/js/TripleClient.js`) 
+    //<script src="/socket.io/socket.io.js"></script>
+
+
+    body
+        h1 Streaming
+        fieldset
+            legend Customize the connection and the streaming settings
+            div
+                input(type="text" id="roomName" placeholder="Room name")
+                input(type="text" id="peerName" placeholder="Client name")
+            div
+                label(for="clientSelection") Choose which client to emulate 
+                select#clientSelection(name="clientSelection")
+                    option(value="Camera" selected) Camera
+                    option(value="Smartphone") Smartphone
+        fieldset
+            legend Streaming controls
+            div
+                button(id="joinBtn") Join room
+                button(id="startBtn") Start connection
+                button(id="stopBtn") Disconnect
+                button(id="liveBtn") Show streaming 
+        label(id="URL" hidden) #{CLIENT_URL}
+        label(id="PATH" hidden) #{CLIENT_PATH}
+        video(id="remoteVideo" playsinline)

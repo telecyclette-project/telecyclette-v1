@@ -1,0 +1,13 @@
+node_modules/
+appunti.txt
+test.http
+ecosystem.config.js
+test.js
+main.html
+/public/css/test.css
+/public/js/adminPageContr.js
+logs/
+.vscode
+out/
+compiti.txt
+uploads/

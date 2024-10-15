@@ -1,0 +1,33 @@
+doctype html
+html(lang="en")
+    head
+    meta(charset='UTF-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1.0')
+    title WebRTC Client
+    style()
+    script(src="https://cdn.socket.io/4.7.4/socket.io.min.js")
+    script(type="text/javascript" src=`${process.env.HTML_PATH}/js/ClientWebRTC.js`) 
+    //<script src="/socket.io/socket.io.js"></script>
+
+
+    body
+        h1 Streaming
+        fieldset
+            legend Customize the connection and the streaming settings
+            div
+                input(type="text" id="roomName" placeholder="Room name")
+                input(type="text" id="peerName" placeholder="Client name")
+            div
+                input(type="checkbox" id="audio" name="audio")
+                label(for="audio") Stream audio
+                input(type="checkbox" id="video" name="video")
+                label(for="video") Stream video
+        fieldset
+            legend Streaming controls
+            div
+                button(id="startBtn") Start
+                button(id="stopBtn") Stop
+                button(id="liveBtn") Live
+        label(id="URL" hidden) #{CLIENT_URL}
+        label(id="PATH" hidden) #{CLIENT_PATH}
+        video(id="remoteVideo" playsinline)
