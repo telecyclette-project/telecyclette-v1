@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Telecyclette - Camera</string>
+    //mainActivity
+    <string name="smartphone">Smartphone:</string>
+    <string name="not_connected">Non Connesso</string>
+    <string name="Headset">Visore:</string>
+    <string name="start">Inizio Chiamata</string>
+    <string name="stop">Fine Chiamata</string>
+    <string name="context_headset">Icona di un visore</string>
+    <string name="context_smartphone">Icona di uno smarphone</string>
+    <string name="context_mic">Icona di un microfono</string>
+    <string name="context_volume">Icona del volume</string>
+    <string name="connected">Connesso</string>
+    <string name="wait">In attesa…</string>
+    <string name="context_info">Icona delle informazioni</string>
+</resources>
