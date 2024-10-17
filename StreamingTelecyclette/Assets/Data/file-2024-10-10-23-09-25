@@ -1,0 +1,39 @@
+Translated from Italian
+
+Mobile client: CM
+Viewer client: CV
+Teams: UNIMI, ME-LAB
+
+First prototype:
+The CM chooses the name of the CV recipient to send the data to from a list.
+The server performs authentication functions and exposes the APIs to facilitate the creation of communication (e.g. the CV communicates to the server that it is ready to receive data, the CM can request the list of CVs ready to receive data).
+The CM acquires 360 video from the camera and sends it to the CV via RTMP protocol. CV shows it in the viewer.
+
+Functionality testing 1: data reception
+Using an existing app you can send a stream with RTMP protocol to a specific IP address (and port). ME-LAB can use this to test stream reception on its own without having to use the client.
+
+Testing 2 functionality 2 sending data
+Through the existing app you can listen to data sent via RTMP and show it on video. UNIMI can use this to test data sending capabilities.
+
+Testing 3 server features
+Server functionality testing: ME-LAB uses the necessary APIs to add/remove a CV from the list of those listening. Via HTTP calls made with an existing client (e.g. postman) it checks whether the data on the server is correct.
+Server functionality testing: UNIMI simulates CV calls via HTTP clients and verifies operation at the CM level
+
+Testing 4: integration
+Let's test the three components together:
+- the server starts
+- one or more CVs are listened to
+- a CM selects a CV and starts sending data
+Objective: the data acquired in real time by the CM must be seen on the display
+
+Testing 5: performance
+Check if there is a client that opens a port and receives the RTMP stream and provides performance statistics, such as frames per second, delay, etc…
+
+
+Features excluded from the first prototype:
+- sending two-way audio
+- sending of inertial data
+- saving on the server ex-post of all the video and all the usage data
+- acquisition and saving of biometric data of the elderly (?)
+- graceful degradation in case of little/no bandwidth
+- real-time monitoring of system performance (e.g. to understand that not enough frames are arriving at CV)
