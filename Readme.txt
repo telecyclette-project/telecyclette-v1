@@ -1,1 +1,3 @@
-Applicazione per smartphone Android con le librerie standard di webrtc NON moficate per avere un bitrate variabile.
+# Telecyclette Smartphone Application
+
+Telecyclette project Android smartphone application for streaming with WebRTC libraries (Under development).
