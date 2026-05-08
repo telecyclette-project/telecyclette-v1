@@ -1,7 +1,7 @@
 # Telecyclette Smartphone Application
 
 Android smartphone companion app for the [Telecyclette Project](https://www.telecyclette.eu/the-project/).
-This app coordinates a Telecyclette session by:
+The app coordinates a Telecyclette session by:
 
 - connecting to the Telecyclette signaling backend with Socket.IO
 - exchanging WebRTC messages with camera and headset peers
@@ -59,4 +59,4 @@ The app requests the following Android permissions:
 
 # The Telecyclette Project
 
-More info about the Telecyclette Project can be found at https://www.telecyclette.eu/the-project/.
+More information about the Telecyclette Project can be found at https://www.telecyclette.eu/the-project/.
