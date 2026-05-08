@@ -67,6 +67,7 @@
     <Compile Include="Assets\Uduino\Examples\Basic\FadeInOut\FadeInOut.cs" />
     <Compile Include="Assets\Uduino\Examples\Basic\AnalogWrite\AnalogWrite.cs" />
     <Compile Include="Assets\AdvancedAnt\Plugins\Ant\ANT_Managed_Library\ANT_ReferenceLibrary.cs" />
+    <Compile Include="Assets\Scripts\CdS\RearViewMirror360.cs" />
     <Compile Include="Assets\AdvancedAnt\DEMO PC&amp;MAC\CodeExample\ContinousScanExample.cs" />
     <Compile Include="Assets\AdvancedAnt\Plugins\Ant\ANT_Managed_Library\ANT_Channel.cs" />
     <Compile Include="Assets\M2MqttUnity\Scripts\BrokerSettings.cs" />
@@ -101,6 +102,7 @@
     <Compile Include="Assets\Scripts\Misc\SensorController.cs" />
     <Compile Include="Assets\AdvancedAnt\Plugins\Ant\ANT_Managed_Library\ANT_Exception.cs" />
     <Compile Include="Assets\AdvancedAnt\Plugins\Ant\ANT_Managed_Library\ANT_Device.cs" />
+    <Compile Include="Assets\Scripts\CdS\QuestLinkUpscaleGovernor.cs" />
     <Compile Include="Assets\AdvancedAnt\Plugins\Ant\ANT_Managed_Library\ANT_DeviceInfo.cs" />
     <Compile Include="Assets\M2Mqtt\Messages\MqttMsgConnectEventArgs.cs" />
     <Compile Include="Assets\M2Mqtt\WinRT\Fx.cs" />

@@ -6,7 +6,7 @@ public class AugmentedGaze : MonoBehaviour
 {
 
     private const float horizRotation = 0f;
-    private const float vertRotation = -30f;
+    private const float vertRotation = 0f;
 
     private const float rad2deg = 180.0f / 3.14159f;
     const double headrear = 60;

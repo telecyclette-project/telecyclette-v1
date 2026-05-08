@@ -1,32 +1,33 @@
 using Telecyclette;
 using UnityEngine;
-using RenderHeads.Media.AVProVideo;
 
 public class SpeedControl : MonoBehaviour
 {
  
-    private float samplingfreqCoospo = 1; // FixedUpdate sampling frequency (Hz)
-    private const int nsamplesCoospo = 3600; // max number of samples for each trial (1 hour at 1 Hz) 
+    private const int samplingfreqCoospo = 1; // FixedUpdate sampling frequency (Hz)
+    private const int nsamplesCoospo = 360000; // max number of samples for each trial (for example 1 hour at 1 Hz) 
     public const int nparCoospo = 3; // number of log elements for each Coospo sample (time, cadence, smoothed cadence)
     public static uint isampleCoospo = 0;
-    private float tsec;
-    private float tcad;
-    private float scad;
-    public float cadence;
-    public static float fanSpeed;
     public static float videoSpeed;
+    public static float maxVideospeed = 1.5f;
+    public static float minVideospeed = 0.4f;
+    private float tupdate;
+    public float tcad;
+    public static float scad = 0f;
+    public static float cadence = 0f;
+    public static float averageCadence = 50f; // rpm
+    public static float minCadence = averageCadence * minVideospeed;
+    public static float maxCadenceforfan = 50f; // rpm
+    public static float kCadence = 255f / maxCadenceforfan;
+    public static float fanSpeed;
     public static float controlVideoSpeed = 0;
     public static float controlFanSpeed = 0;
     public static bool videospeedcontrol = false;
     public static bool fanspeedcontrol = false;
-    private const long nnsamplesCoospo = nsamplesCoospo * nparCoospo;
+    private const long nnsamplesCoospo = nsamplesCoospo * samplingfreqCoospo * nparCoospo;
     public static float[] Coospoline = new float[nnsamplesCoospo];
-    private AppStart appstart;
-
-   private void Start()
-    {
-        appstart = FindObjectOfType<AppStart>();
-    }
+    public bool sensorSwitch;
+    //public FanManager fanManager;
 
     // Update is called once per frame
     private void FixedUpdate()
@@ -34,41 +35,54 @@ public class SpeedControl : MonoBehaviour
 
         // Get current cadence
         tcad = (float)AppStart.CurrentTime;
-        cadence = SensorModule._cadence;
-        scad = SensorModule._smoothedCadence;
+
+        if (sensorSwitch)
+        {
+            cadence = SensorModule._cadence;
+            scad = SensorModule._smoothedCadence;
+        }
+        else
+        {
+            //cadence = M2MqttUnity.Motolife.M2MqttTelecyclette._cadence;
+            //scad = M2MqttUnity.Motolife.M2MqttTelecyclette._smoothedCadence;
+        }
 
         // Sample cadence at samplingfreq        
-        if (tcad >= tsec)
+        if (tcad >= tupdate)
         {
             
             // Log cadence
-            Coospoline[isampleCoospo] = Mathf.Round(tcad * 1000);
-            Coospoline[isampleCoospo + 1] = Mathf.Round(cadence * 1000); ;
-            Coospoline[isampleCoospo + 2] = Mathf.Round(scad * 1000);
-            Debug.Log("Vector index= " + isampleCoospo + ", Tsec= " + tsec + " sec" + ", tcad= " + tcad + ", Current Time = " + AppStart.CurrentTime + ", Cadence = " + Coospoline[isampleCoospo + 1] + " rpm, Smoothed cadence = " + Coospoline[isampleCoospo + 2] + " rpm");
+            Coospoline[isampleCoospo] = Mathf.Round(tcad);
+            Coospoline[isampleCoospo + 1] = Mathf.Round(cadence); ;
+            Coospoline[isampleCoospo + 2] = Mathf.Round(scad);
+            //Debug.Log("Vector index= " + isampleCoospo + ", Tupdate= " + tupdate + " sec" + ", tcad= " + tcad + ", Current Time = " + AppStart.CurrentTime + ", Cadence = " + Coospoline[isampleCoospo + 1] + " rpm, Smoothed cadence = " + Coospoline[isampleCoospo + 2] + " rpm");
+            //Debug.Log("Tcad= " + tcad + ", Current Time = " + AppStart.CurrentTime + ", Cadence = " + cadence + " rpm, Smoothed cadence = " + scad + " rpm");
 
-            // Video speed control (TO CALIBRATE)
+            // Video speed control
             videoSpeed = 1.0f;
             if (videospeedcontrol)
-            {
-                videoSpeed = scad + controlVideoSpeed;
+            { 
+                videoSpeed = scad / averageCadence + controlVideoSpeed;
+                if (videoSpeed > maxVideospeed) { videoSpeed = maxVideospeed; }
+                if (videoSpeed < minVideospeed) { videoSpeed = minVideospeed; }
+                if (scad < minCadence) { videoSpeed = 0f; }
             }
-            Debug.Log("Video speed = " + videoSpeed + "x");
-            appstart.mediaPlayer.Control.SetPlaybackRate(videoSpeed);
-            //AppStart.myVideoplayer.playbackSpeed = videoSpeed;  
+            //Debug.Log("Video speed = " + videoSpeed + "x");
+            //AppStart.myVideoplayer.playbackSpeed = videoSpeed;
 
-            // Fan speed control (TO DO)
+            // Fan speed control
             fanSpeed = 1.0f;
             if (fanspeedcontrol)
             {
-                fanSpeed = scad + controlFanSpeed;
+                fanSpeed = (scad * kCadence) + controlFanSpeed;
+                if (fanSpeed > 255) { fanSpeed = 255; }
+                //fanManager.fanSpeedCadence(fanSpeed);
             }
-            Debug.Log("Fan speed = " + fanSpeed + "x");
-            // [Launch Bicocca function here...]
+            //Debug.Log("Fan speed = " + fanSpeed + "x");
 
             // Update sampling
             isampleCoospo = isampleCoospo + nparCoospo;
-            tsec = tcad + samplingfreqCoospo;
+            tupdate = tcad + 1f / (float)samplingfreqCoospo;
 
         }
 

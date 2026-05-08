@@ -20,7 +20,7 @@ public class LogSave : MonoBehaviour
             using (StreamWriter stream = new (AppStart.fnCoospo))
             for (uint i = SpeedControl.nparCoospo; i < SpeedControl.isampleCoospo - SpeedControl.nparCoospo + 1; i = i + SpeedControl.nparCoospo)
             {
-                stream.Write(SpeedControl.Coospoline[i] + ", " + SpeedControl.Coospoline[i + 1] + ", " + SpeedControl.Coospoline[i + 2] + "\n");
+                stream.Write(SpeedControl.Coospoline[i] * 1000 + ", " + SpeedControl.Coospoline[i + 1] * 1000 + ", " + SpeedControl.Coospoline[i + 2] * 1000 + "\n");
                 //Debug.Log("SAVING on " + AppStart.fnCoospo + ": i = " + i + ", Time = " + SpeedControl.Coospoline[SpeedControl.isampleCoospo] + ", Cadence = " + SpeedControl.Coospoline[SpeedControl.isampleCoospo + 1] + " rpm, SMoothed cadence = " + SpeedControl.Coospoline[SpeedControl.isampleCoospo + 2] + " rpm");
             }
             Debug.Log("Cadence data saved in " + AppStart.fnCoospo);

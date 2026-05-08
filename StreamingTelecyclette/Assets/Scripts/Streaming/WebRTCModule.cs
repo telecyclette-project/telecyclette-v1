@@ -1,6 +1,8 @@
+using Telecyclette;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -15,15 +17,16 @@ using UnityEngine;
 using UnityEngine.UI;
 using RenderHeads.Media.AVProMovieCapture;
 using UnityEngine.Networking;
+using UnityEngine.SceneManagement;
 
 namespace Telecylette.WebRTC
 {
     /// <summary>
-    /// Class <c>WebRTCModule</c> models a Unity component to fully function as a interface.
+    /// Class <c>WebRTCModule</c> models a Unity component to fully function as an interface.
     /// </summary>
+    /// 
     public class WebRTCModule : MonoBehaviour
     {
-
         #region GENERAL COMMENTS
 
         /*
@@ -33,7 +36,7 @@ namespace Telecylette.WebRTC
          * Now I'm going to leave some messages for you interpreting how this piece of text works, so here I start:
          * Please bear in mind that this script contains two major parts to support a normal function:
          * 1) Unity's Socket.io interface by itisnajim on GitHub (https://github.com/itisnajim/SocketIOUnity)
-         * 2) Unity's offcial WebRTC package (https://docs.unity3d.com/Packages/com.unity.webrtc@3.0/manual/index.html)
+         * 2) Unity's official WebRTC package (https://docs.unity3d.com/Packages/com.unity.webrtc@3.0/manual/index.html)
          * 
          * I shall explain what they are for soon, but before that, let's check the structure of WebRTC as the fundamental:
          * WebRTC does NOT require a constant server as normal video streaming technologies do (e.g. RTMP)
@@ -51,7 +54,7 @@ namespace Telecylette.WebRTC
          * And the signaling server becomes the "matchmaker"
          * 
          * Oki doki, now let's look back and talk about what those two techs are for:
-         * 1) Socket.io Unity's interfave
+         * 1) Socket.io Unity's interface
          * It is exactly what the signaling server used in this project is built upon.
          * Since the server is built using Socket.io, it is only natural to fulfill the signaling process in Unity using its API
          * We have an old saying in China, "The donkey's lips are not the horse's mouth", don't make that mistake plz
@@ -70,10 +73,7 @@ namespace Telecylette.WebRTC
 
         #region MONOBEHAVIOUR
 
-        private void Awake()
-        {
-            // ConfigureSocket();
-        }
+        private Action<SocketIOResponse> onPeerDisconnection;
 
         private void Start()
         {
@@ -81,28 +81,48 @@ namespace Telecylette.WebRTC
             InitMicrophone();
             InitCodec();
             InitSpeedMatch();
-            
+            SetupGUIonStart();
+
             // IMPORTANT: This line is what keeps WebRTC running
             StartCoroutine(Unity.WebRTC.WebRTC.Update());
+            ServerConnectionIndicator(0);
+            PhoneConnectionIndicator(0);
+            CamConnectionIndicator(0);
+            MicConnectionIndicator(0);
+
+
         }
 
         private void Update()
         {
             UpdateDebug();
+
+            if (Input.GetKeyDown(KeyCode.F12))
+            {
+                ResetCameraConnection();
+                ResetPhoneConnection();
+                ResetStreams();
+                StartPhoneStreaming();
+                StartCameraStreaming();
+            }
+            // amplitude = CalculateMicrophoneAmplitude();
+            // volumeIndicator.fillAmount = amplitude;
+
+            //Debug.Log("Microphone amplitude: "+ amplitude);
         }
 
         private void OnDestroy()
         {
-            if (_socket != null)
-                _socket.Dispose();
+            _socket?.Dispose();
         }
 
         #endregion
         
         #region WEBRTC STREAM
 
-        [Header("Connection Configuration")] 
-        [SerializeField] private string roomName;
+        [Header("Connection Configuration")]
+        //[SerializeField] private string roomName;
+        private string roomName;
         [SerializeField] private string peerID;
 
         // First check needed to start the communication establishment
@@ -113,62 +133,22 @@ namespace Telecylette.WebRTC
 
         public void JoinRoom()
         {
+            roomName = AppStart.CameraCode;
+
             if (_socket == null)
             {
                 Debug.Log("Configuring a new socket");
                 ConfigureSocket();
             }
             
-            if (_socket.Connected)
+            if (_socket!.Connected)
             {
                 Debug.Log("Socket already connected");
                 return;
             }
             
             ConfigurePeerConnection();
-            
-            // creation of the audio track
-            CreateAudioStreamTrack();
-            
-            // creation of the data channel with the Smartphone
-            // smartphoneDataChannel = createDataTrack(peerConnectionSmartphone, 'Smartphone channel');
-            // CreatePhoneDataChannel();
-            CreateCadenceDataChannel();
-            
-            // setting of the channel with the Camera
-            // ListenToCameraDataChannel();
-            
-            if (_audioStreamTrack != null)
-            {
-                Debug.Log("Audio track set");
-                
-                // adding the audio track to the peer connection
-                _phonePeerConnection.AddTrack(_audioStreamTrack);
-            }
-            else
-                Debug.LogWarning("No audio track available");
-            
-            Debug.Log(_phoneDataChannel != null ? "Data channel created" : "No data channel available");
-            
-            // add transceiver configuration
-            RTCRtpTransceiverInit cameraTransceiverInit = new RTCRtpTransceiverInit
-            {
-                direction = RTCRtpTransceiverDirection.RecvOnly
-            };
-            
-            RTCRtpTransceiverInit phoneTransceiverInit = new RTCRtpTransceiverInit
-            {
-                direction = RTCRtpTransceiverDirection.RecvOnly
-                // direction = RTCRtpTransceiverDirection.SendRecv
-            };
-            
-            // add transceiver to listen for the video track from the Camera
-            _cameraPeerConnection.AddTransceiver(TrackKind.Video, cameraTransceiverInit);
-            SetCodec(_cameraPeerConnection);
-            
-            // add transceiver to listen for the audio track from the Phone
-            _phonePeerConnection.AddTransceiver(TrackKind.Audio, phoneTransceiverInit);
-            
+
             if (!_socket.Connected)
             {
                 // setting of the peer's ID inside the previously created socket
@@ -185,10 +165,62 @@ namespace Telecylette.WebRTC
             
             // second check setting
             _hasThisClientJoined = true;
-            
+
             // tells the Server to create or join the room which name was gathered before
             // StartCoroutine(EmitCoroutine("create or join", roomName));
             // _socket.Emit("create or join", roomName);
+        }
+        
+        private void StartPhoneStreaming()
+        {
+            // creation of the audio track
+            CreateAudioStreamTrack();
+
+            // creation of the data channel with the Smartphone
+            CreateCadenceDataChannel();
+            StartSendingCadenceData();
+
+            if (_audioStreamTrack != null)
+            {
+                if (_phoneSender == null)
+                {
+                    Debug.Log("Audio track set");
+
+                    // adding the audio track to the peer connection
+                    _phoneSender = _phonePeerConnection.AddTrack(_audioStreamTrack);
+                }
+            }
+            else
+                Debug.LogWarning("No audio track available");
+
+            if (_phoneTransceiver == null)
+            {
+                // add transceiver configuration
+                RTCRtpTransceiverInit phoneTransceiverInit = new RTCRtpTransceiverInit
+                {
+                    direction = RTCRtpTransceiverDirection.SendRecv
+                    // direction = RTCRtpTransceiverDirection.SendRecv
+                };
+
+                // add transceiver to listen for the audio track from the Phone
+                _phonePeerConnection.AddTransceiver(TrackKind.Audio, phoneTransceiverInit);
+            }
+        }
+
+        private void StartCameraStreaming()
+        {
+            if (_cameraTransceiver != null)
+                return;
+
+            // add transceiver configuration
+            RTCRtpTransceiverInit cameraTransceiverInit = new RTCRtpTransceiverInit
+            {
+                direction = RTCRtpTransceiverDirection.RecvOnly
+            };
+
+            // add transceiver to listen for the video track from the Camera
+            _cameraTransceiver = _cameraPeerConnection.AddTransceiver(TrackKind.Video, cameraTransceiverInit);
+            SetCodec(_cameraPeerConnection);
         }
 
         public void StartStream()
@@ -212,10 +244,12 @@ namespace Telecylette.WebRTC
             }
 
             StopTracks();
-            CloseDataChannels();
+            ResetCameraConnection();
+            ResetPhoneConnection();
             ResetStreams();
+            StopRecording();
 
-            if (_socket != null && _socket.Connected)
+            if (_socket is { Connected: true })
             {
                 _socket.Disconnect();
                 Debug.Log("Client disconnected");
@@ -229,13 +263,18 @@ namespace Telecylette.WebRTC
 
         private IEnumerator CallCoroutine(string receiverClientName)
         {
+            if (_phonePeerConnection.SignalingState != RTCSignalingState.Stable)
+                yield break;
+
+            _phonePeerConnection.RestartIce();
+            
             // Create the offer
             RTCSessionDescriptionAsyncOperation createOfferOp = _phonePeerConnection.CreateOffer();
             yield return new WaitUntil(() => createOfferOp.IsDone);
             
             if (createOfferOp.IsError)
             {
-                Debug.Log("An error has occurred during the establishment of the connection");
+                Debug.LogWarning("An error has occurred during the establishment of the connection: " + createOfferOp.Error.message);
                 yield break;
             }
             
@@ -244,10 +283,6 @@ namespace Telecylette.WebRTC
             //           "type = " + sessionDescription.type + ", " +
             //           "sdp = " + sessionDescription.sdp);
             
-            // Set the bandwidth
-            sessionDescription.sdp = SetBandwidthInDesc(sessionDescription.sdp);
-            Debug.Log("Offer after set bandwidth: " + sessionDescription);
-            
             // Set the local description
             RTCSetSessionDescriptionAsyncOperation setLocalDescOp = 
                 _phonePeerConnection.SetLocalDescription(ref sessionDescription);
@@ -255,7 +290,7 @@ namespace Telecylette.WebRTC
             
             if (setLocalDescOp.IsError)
             {
-                Debug.Log("An error has occurred during the establishment of the connection");
+                Debug.LogWarning("An error has occurred during the establishment of the connection: " + setLocalDescOp.Error.message);
                 yield break;
             }
             
@@ -267,6 +302,7 @@ namespace Telecylette.WebRTC
             {
                 {"type", "offer"},
                 {"room", roomName}, 
+                {"sender", VR_PEER_NAME},
                 {"receiver", receiverClientName},
                 {"sdp", sessionDescription.sdp}
             };
@@ -284,19 +320,22 @@ namespace Telecylette.WebRTC
         }
 
         #endregion
-        
+         
         #region APP CONFIGURATION
         
         [Header("App Configuration")]
         [SerializeField] private bool useMic;
         [SerializeField] private AudioClip defaultClip;
         [SerializeField] private AudioSource sourceAudio;
+        [SerializeField] private AudioSource sourceAudioToWebRTC;
         [SerializeField] private AudioSource receiveAudio;
 
         [SerializeField] private bool useSphere = false;
         [SerializeField] private RawImage receiveImage;
         [SerializeField] private Texture2D testTexture;
         [SerializeField] private Renderer receiveRenderer;
+        
+        private static readonly int MainTex = Shader.PropertyToID("_MainTex");
         
         // [SerializeField] private Camera cam;
         // [SerializeField] private RawImage sourceImage;
@@ -307,14 +346,20 @@ namespace Telecylette.WebRTC
 
         protected virtual void CaptureAudioStart()
         {
+            //Echo configuration
+            /*
+            void PlayAudioSource(AudioSource source, AudioClip clip)
+            {
+                source.clip = clip;
+                source.loop = true;
+                source.Play();
+            }
+
             if (!useMic)
             {
-                sourceAudio.clip = defaultClip;
-                sourceAudio.loop = true;
-                sourceAudio.Play();
-                
-                // _audioTrack = new AudioStreamTrack(sourceAudio);
-                
+                PlayAudioSource(sourceAudio, defaultClip);
+                PlayAudioSource(sourceAudioToWebRTC, defaultClip);
+
                 return;
             }
         
@@ -327,17 +372,52 @@ namespace Telecylette.WebRTC
             
             _curMicName ??= Microphone.devices.First();
             
-            Microphone.GetDeviceCaps(_curMicName, out int minFreq, out int maxFreq);
+            Microphone.GetDeviceCaps(_curMicName, out _, out _);
             var micClip = Microphone.Start(_curMicName, true, 1, 48000);
         
             // set the latency to “0” samples before the audio starts to play.
             while (!(Microphone.GetPosition(_curMicName) > 0)) { }
-        
+
+
+            PlayAudioSource(sourceAudio, micClip);
+            PlayAudioSource(sourceAudioToWebRTC, micClip);
+
+
+            MicConnectionIndicator(1);
+            //  StartCoroutine(MicrophoneAmplitude()); //Disabled since the audiosource method  GetOutputData() does not seem to work properly any longer.
+            */
+
+            if (!useMic)
+            {
+                sourceAudio.clip = defaultClip;
+                sourceAudio.loop = true;
+                sourceAudio.Play();
+
+                return;
+            }
+
+            // var deviceName = Microphone.devices.First();
+            //
+            // foreach (var device in Microphone.devices)
+            // {
+            //     Debug.Log("mic name:" + device);
+            // }
+
+            _curMicName ??= Microphone.devices.First();
+
+            Microphone.GetDeviceCaps(_curMicName, out _, out _);
+            var micClip = Microphone.Start(_curMicName, true, 1, 48000);
+
+            // set the latency to “0” samples before the audio starts to play.
+            while (!(Microphone.GetPosition(_curMicName) > 0)) { }
+
             sourceAudio.clip = micClip;
             sourceAudio.loop = true;
             sourceAudio.Play();
-            
-            // _audioTrack = new AudioStreamTrack(sourceAudio);
+
+            MicConnectionIndicator(1);    
+            //  StartCoroutine(MicrophoneAmplitude()); //Disabled since the audiosource method  GetOutputData() does not seem to work properly any longer.
+
         }
 
         protected virtual void OnAudioTrack(AudioStreamTrack audioTrack)
@@ -347,17 +427,9 @@ namespace Telecylette.WebRTC
             
             Debug.Log("AudioTrack event!");
             
-            // if (_audioStreamTrack == null)
-            //     CaptureAudioStart();
-            
             receiveAudio.SetTrack(audioTrack);
             receiveAudio.loop = true;
             receiveAudio.Play();
-            
-            // Call(_phonePeerName);
-            // CaptureAudioStart();
-            //     
-            // StartSendingCadenceData();
         }
 
         protected virtual void OnVideoTrack(VideoStreamTrack videoTrack)
@@ -367,39 +439,41 @@ namespace Telecylette.WebRTC
             videoTrack.OnVideoReceived += tex =>
             {
                 if (useSphere)
-                    receiveRenderer.material.SetTexture("_BaseColor", tex);
+                    receiveRenderer.material.SetTexture(MainTex, tex);
                 else
                     receiveImage.texture = tex;
 
                 if (useRecording)
+                {
                     SetCapturedTexture(tex);
+                    StartRecording();
+                }
             };
 
             StartVideoStats();
             
-            Call(_phonePeerName);
             CaptureAudioStart();
-                
-            // StartSendingCadenceData();
+            CamConnectionIndicator(2);
+            //ConnectionIndicator("camera", 2);
         }
 
         protected virtual void StopVideoTrack()
         {
-            if (_videoStreamTrack != null && _videoStreamTrack.ReadyState == TrackState.Live)
+            if (_videoStreamTrack is { ReadyState: TrackState.Live })
             {
                 _videoStreamTrack?.Stop();
                 _videoStreamTrack?.Dispose();
             }
             
             if (useSphere)
-                receiveRenderer.material.SetTexture("_BaseColor", null);
+                receiveRenderer.material.SetTexture(MainTex, null);
             else
                 receiveImage.texture = null;
         }
         
         protected virtual void StopAudioTrack()
         {
-            if (_audioStreamTrack != null && _audioStreamTrack.ReadyState == TrackState.Live)
+            if (_audioStreamTrack is { ReadyState: TrackState.Live })
             {
                 _audioStreamTrack?.Stop();
                 _audioStreamTrack?.Dispose();
@@ -410,7 +484,13 @@ namespace Telecylette.WebRTC
                 sourceAudio.Stop();
                 sourceAudio.clip = null;
             }
-
+            /*
+            if (sourceAudioToWebRTC != null)
+            {
+                sourceAudioToWebRTC.Stop();
+                sourceAudioToWebRTC.clip = null;
+            }
+            */
             if (receiveAudio != null)
             {
                 receiveAudio.Stop();
@@ -469,6 +549,7 @@ namespace Telecylette.WebRTC
             {
                 UnityThread.executeInUpdate(() => 
                 {
+                    ServerConnectionIndicator(2);
                     Debug.Log("Connected to the server");
                     
                     // emit the room joining after the connection is established
@@ -526,11 +607,14 @@ namespace Telecylette.WebRTC
             _socket.OnUnityThread("join", (response) =>
             {
                 Debug.Log("Room joined: " + response);
+                ConnectionIndicator(response.ToString(), 1);
             });
                 
             _socket.OnUnityThread("ready", (response) =>
             {
                 _haveOtherClientsJoined = true;
+                ConnectionIndicator("camera_smartphone", 2);
+                CamConnectionIndicator(1);
                 Debug.Log("Message READY received, room full");
             });
             
@@ -539,9 +623,42 @@ namespace Telecylette.WebRTC
                 Debug.Log("full: " + response);
             });
             
+            _socket.OnUnityThread("start call", (response) =>
+            {
+                Debug.Log("Call started by smartphone");
+                if (AppStart.sessionData == false)
+                { 
+                    AppStart.StartTime = Time.time;
+                    AppStart.RealTime = Time.realtimeSinceStartup;
+                    AppStart.sessionData = true;
+                }
+                StartCameraStreaming();
+                StartPhoneStreaming();
+                Call(PHONE_PEER_NAME);
+            });
+
+            _socket.OnUnityThread("stop call", (response) =>
+            {
+                Debug.Log("Call stopped by smartphone");
+
+                ResetCameraConnection();
+                ResetPhoneConnection();
+            });
+            
             _socket.OnUnityThread("peer disconnection", (response) =>
             {
-                Debug.Log("Server says: " + response);
+                var peer = response.GetValue<string>();
+                Debug.Log(peer + " disconnected");
+
+                switch (peer)
+                {
+                    case "camera":
+                        ResetCameraConnection();
+                        break;
+                    case "smartphone":
+                        ResetPhoneConnection();
+                        break;
+                }
             });
             
             _socket.OnUnityThread("connect_error", (response) =>
@@ -572,7 +689,8 @@ namespace Telecylette.WebRTC
             _socket.OnUnityThread("session data available", (response) =>
             {
                 Debug.Log(response.GetValue<string>() + " session data available");
-            
+                StopRecording(); // stops recording when session data is available, indicating end-of-call condition
+
                 _isCamDataAvailable = 
                     _isCamDataAvailable || response.GetValue<string>() == "camera";
                 _isPhoneDataAvailable = 
@@ -601,8 +719,19 @@ namespace Telecylette.WebRTC
             _socket.OnUnityThread("username", (response) =>
             {
                 Debug.Log("Username " + response.GetValue<string>() + " received, sending the file name");
-                
-                _socket.Emit("file name", data: (roomName, filenameID));
+                usernameID = response.GetValue<string>();
+                //_socket.Emit("file name", data: (roomName, filenameID));  
+
+                Dictionary<string, object> usernameMessageDict = new Dictionary<string, object>
+            {
+                {"filenameID", filenameID},
+                {"room", roomName},
+            };
+
+                string usernameMessage = JsonConvert.SerializeObject(usernameMessageDict);
+
+                _socket.EmitStringAsJSON("file name", usernameMessage);
+
             });
             
             _socket.OnUnityThread("file name", response =>
@@ -624,7 +753,7 @@ namespace Telecylette.WebRTC
             if ((string)response["type"] == "offer")
             {
                 //if the offer is not for the VR Headset client, then ignore it
-                if ((string)response["receiver"] != "VR Headset")
+                if ((string)response["receiver"] != VR_PEER_NAME)
                 {
                     Debug.Log("Wrong offer. Returning!");
                     yield break;
@@ -637,13 +766,13 @@ namespace Telecylette.WebRTC
                     sdp = (string)response["sdp"]
                 };
                 
-                RTCSetSessionDescriptionAsyncOperation SetRemoteDecsOp = 
+                RTCSetSessionDescriptionAsyncOperation setRemoteDecsOp = 
                     _cameraPeerConnection.SetRemoteDescription(ref description);
-                yield return new WaitUntil(() => SetRemoteDecsOp.IsDone);
+                yield return new WaitUntil(() => setRemoteDecsOp.IsDone);
                 
-                if (SetRemoteDecsOp.IsError)
+                if (setRemoteDecsOp.IsError)
                 {
-                    Debug.Log("An error has occurred during the establishment of the connection");
+                    Debug.LogWarning("An error has occurred during the establishment of the connection: " + setRemoteDecsOp.Error.message);
                     yield break;
                 }
                 
@@ -653,7 +782,7 @@ namespace Telecylette.WebRTC
                 
                 if (createAnswerOp.IsError)
                 {
-                    Debug.Log("An error has occurred during the establishment of the connection");
+                    Debug.LogWarning("An error has occurred during the establishment of the connection: " + createAnswerOp.Error.message);
                     yield break;
                 }
                 
@@ -671,7 +800,7 @@ namespace Telecylette.WebRTC
                 
                 if (setLocalDescOp.IsError)
                 {
-                    Debug.Log("An error has occurred during the establishment of the connection");
+                    Debug.LogWarning("An error has occurred during the establishment of the connection: " + setLocalDescOp.Error.message);
                     yield break;
                 }
                 
@@ -680,7 +809,8 @@ namespace Telecylette.WebRTC
                 {
                     {"type", "answer"},
                     {"room", roomName},
-                    {"receiver", _cameraPeerName},
+                    {"sender", VR_PEER_NAME},
+                    {"receiver", CAMERA_PEER_NAME},
                     {"sdp", sessionDescription.sdp}
                 };
     
@@ -700,7 +830,7 @@ namespace Telecylette.WebRTC
                           " to " + response["receiver"]);
                     
                 // checking the sender
-                if ((string)response["sender"] == _cameraPeerName)
+                if ((string)response["sender"] == CAMERA_PEER_NAME)
                 {
                     RTCIceCandidateInit candidateInit = new RTCIceCandidateInit
                     {
@@ -712,7 +842,7 @@ namespace Telecylette.WebRTC
                     _cameraPeerConnection.AddIceCandidate(new RTCIceCandidate(candidateInit));
                 }
         
-                if ((string)response["sender"] == _phonePeerName)
+                if ((string)response["sender"] == PHONE_PEER_NAME)
                 {
                     // Debug.Log("Phone peer, candidate = " + response["candidate"]);
                     // Debug.Log("Phone peer, label = " + response["label"]);
@@ -730,7 +860,7 @@ namespace Telecylette.WebRTC
             else if ((string)response["type"] == "answer")
             {
                 // receiving an SDP answer
-                if ((string)response["receiver"] != "VR Headset")
+                if ((string)response["receiver"] != VR_PEER_NAME)
                 {
                     Debug.Log("Wrong answer. Returning!");
                     yield break;
@@ -761,13 +891,18 @@ namespace Telecylette.WebRTC
         private RTCPeerConnection _phonePeerConnection;
         private RTCPeerConnection _cameraPeerConnection;
         
-        private string _phonePeerName = "Smartphone";
-        private string _cameraPeerName = "Camera"; 
+        private RTCRtpSender _phoneSender;
+        private RTCRtpTransceiver _phoneTransceiver;
+        private RTCRtpTransceiver _cameraTransceiver;
 
-        private void ConfigurePeerConnection()
+        private const string PHONE_PEER_NAME = "Smartphone";
+        private const string CAMERA_PEER_NAME = "Camera";
+        private const string VR_PEER_NAME = "VR Headset";
+
+        private RTCConfiguration GetRtcConfiguration()
         {
             RTCIceServer[] servers = default;
-            
+
             // server.urls = new[]
             // {
             //     "stun:stun.l.google.com:19302",
@@ -777,8 +912,8 @@ namespace Telecylette.WebRTC
             //     "stun:stun4.l.google.com:19302"
             // };
 
-            // IceServer.builder("turn:turn.ewlab.di.unimi.it:3478").setUsername("test").setPassword("test123").createIceServer())
-            
+
+
             // Add servers
             servers = iceServers.Select(iceServer => new RTCIceServer()
             {
@@ -792,18 +927,68 @@ namespace Telecylette.WebRTC
                 iceServers = servers
             };
 
-            // init peer connections
+            return config;
+        }
+        
+        private void ConfigurePeerConnection()
+        {
+            Debug.Log("Initializing connections");
+
+            var config = GetRtcConfiguration();
+
             // Phone peer
             _phonePeerConnection = new RTCPeerConnection(ref config);
-            _phonePeerConnection.OnIceConnectionChange += state => OnIceConnectionChange(_phonePeerConnection, state);
-            _phonePeerConnection.OnIceCandidate += candidate => OnIceCandidate(candidate, _phonePeerName);
+            _phonePeerConnection.OnIceConnectionChange += state => OnIceConnectionChange(PHONE_PEER_NAME, state);
+            _phonePeerConnection.OnIceCandidate += candidate => OnIceCandidate(candidate, PHONE_PEER_NAME);
             _phonePeerConnection.OnTrack += OnTrack;
+            _phonePeerConnection.OnNegotiationNeeded += OnRenegotiationNeeded;
 
             // Camera peer
             _cameraPeerConnection = new RTCPeerConnection(ref config);
-            _cameraPeerConnection.OnIceConnectionChange += state => OnIceConnectionChange(_cameraPeerConnection, state);
-            _cameraPeerConnection.OnIceCandidate += candidate => OnIceCandidate(candidate, _cameraPeerName);
+            _cameraPeerConnection.OnIceConnectionChange += state => OnIceConnectionChange(CAMERA_PEER_NAME, state);
+            _cameraPeerConnection.OnIceCandidate += candidate => OnIceCandidate(candidate, CAMERA_PEER_NAME);
             _cameraPeerConnection.OnTrack += OnTrack;
+            _cameraPeerConnection.OnDataChannel += OnCameraDataChannel;
+        }
+        
+        private void ResetCameraConnection()
+        {
+            Debug.Log("Resetting camera connection");
+
+            var config = GetRtcConfiguration();
+
+            CloseCameraChannels();
+            _cameraPeerConnection.Close();
+            
+            _cameraTransceiver = null;
+            
+            StopVideoStats();
+
+            _cameraPeerConnection = new RTCPeerConnection(ref config);
+            _cameraPeerConnection.OnIceConnectionChange += state => OnIceConnectionChange(CAMERA_PEER_NAME, state);
+            _cameraPeerConnection.OnIceCandidate += candidate => OnIceCandidate(candidate, CAMERA_PEER_NAME);
+            _cameraPeerConnection.OnTrack += OnTrack;
+            _cameraPeerConnection.OnDataChannel += OnCameraDataChannel;
+        }
+
+        private void ResetPhoneConnection()
+        {
+            Debug.Log("Resetting phone connection");
+
+            var config = GetRtcConfiguration();
+
+            ClosePhoneChannels();
+            _phonePeerConnection.Close();
+
+            _phoneSender = null;
+            _phoneTransceiver = null;
+            _cadenceDataChannel = null;
+
+            _phonePeerConnection = new RTCPeerConnection(ref config);
+            _phonePeerConnection.OnIceConnectionChange += state => OnIceConnectionChange(PHONE_PEER_NAME, state);
+            _phonePeerConnection.OnIceCandidate += candidate => OnIceCandidate(candidate, PHONE_PEER_NAME);
+            _phonePeerConnection.OnTrack += OnTrack;
+            _phonePeerConnection.OnNegotiationNeeded += OnRenegotiationNeeded;
         }
         
         // PeerConnection callbacks
@@ -819,7 +1004,7 @@ namespace Telecylette.WebRTC
             {
                 {"type", "candidate"},
                 {"room", roomName},
-                {"sender", "VR Headset"},
+                {"sender", VR_PEER_NAME},
                 {"receiver", receiver},
                 {"id", candidate.SdpMid},
                 {"label", candidate.SdpMLineIndex},
@@ -847,95 +1032,63 @@ namespace Telecylette.WebRTC
                     break;
                 }
             }
-
-            // List<MediaStream> remoteStreams;
-            //     
-            // if (trackEvent.Streams.Count() != 0)
-            // {
-            //     remoteStreams = trackEvent.Streams.ToList();
-            //     
-            //     foreach (MediaStreamTrack t in remoteStreams.First().GetTracks())
-            //         Debug.Log("Track ${t.Kind} is ${t.ReadyState}");
-            //     
-            //     // TODO: add the stream to whatever the remoteVideo is
-            //     // remoteVideo.srcObject = remoteStreams.First();
-            // } 
-            // else 
-            // {
-            //     /**
-            //      * The actual method to follow is this => combinedStream.addTrack(remoteTrack)
-            //      * Actually, the remoteStream object is never used to set anything else. I will check and update the code
-            //      */
-            //     
-            //     // get the remote track
-            //     MediaStreamTrack remoteTrack = trackEvent.Track;
-            //     Debug.Log("Remote tracks: " + remoteTrack);
-            //     
-            //     // create a stream from the track
-            //     MediaStream remoteStream = new MediaStream();
-            //     remoteStream.AddTrack(remoteTrack);
-            //
-            //     _combinedStream.AddTrack(remoteTrack);
-            //     _tracksCount++;
-            //     Debug.Log("Remote stream: " + remoteStream);
-            //     
-            //     // get the tracks from the stream
-            //     foreach (MediaStreamTrack t in remoteStream.GetTracks())
-            //         Debug.Log("Track ${t.Kind} is ${t.ReadyState}");
-            // }
-            
-            // TODO: add the stream to whatever the remoteVideo is
-            // if the tracks gathered are two, they can be set
-            // if (_tracksCount == 2)
-            //     remoteVideo.srcObject = combinedStream;
         }
         
-        private void OnIceConnectionChange(RTCPeerConnection pc, RTCIceConnectionState state)
+        private void OnRenegotiationNeeded()
+        {
+            Call(PHONE_PEER_NAME);
+        }
+        
+        private void OnIceConnectionChange(string peer, RTCIceConnectionState state)
         {
             switch (state)
             {
                 case RTCIceConnectionState.New:
-                    Debug.Log($"{pc.ToString()} IceConnectionState: New");
+                    Debug.Log($"{peer} IceConnectionState: New");
                     break;
                 case RTCIceConnectionState.Checking:
-                    Debug.Log($"{pc.ToString()} IceConnectionState: Checking");
+                    Debug.Log($"{peer} IceConnectionState: Checking");
                     break;
                 case RTCIceConnectionState.Closed:
-                    Debug.Log($"{pc.ToString()} IceConnectionState: Closed");
+                    Debug.Log($"{peer} IceConnectionState: Closed");
                     break;
                 case RTCIceConnectionState.Completed:
-                    Debug.Log($"{pc.ToString()} IceConnectionState: Completed");
+                    Debug.Log($"{peer} IceConnectionState: Completed");
                     break;
                 case RTCIceConnectionState.Connected:
-                    Debug.Log($"{pc.ToString()} IceConnectionState: Connected");
+                    Debug.Log($"{peer} IceConnectionState: Connected");
                     break;
                 case RTCIceConnectionState.Disconnected:
-                    Debug.Log($"{pc.ToString()} IceConnectionState: Disconnected");
+                    Debug.Log($"{peer} IceConnectionState: Disconnected");
+                    
+                    if (peer == PHONE_PEER_NAME)
+                        _phonePeerConnection.RestartIce();
                     break;
                 case RTCIceConnectionState.Failed:
-                    Debug.Log($"{pc.ToString()} IceConnectionState: Failed");
+                    Debug.Log($"{peer} IceConnectionState: Failed");
+                    
+                    if (peer == PHONE_PEER_NAME)
+                        _phonePeerConnection.RestartIce();
                     break;
                 case RTCIceConnectionState.Max:
-                    Debug.Log($"{pc.ToString()} IceConnectionState: Max");
+                    Debug.Log($"{peer} IceConnectionState: Max");
                     break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(state), state, null);
             }
         }
 
         #endregion
 
         #region MEDIA STREAM & TRACK
-
-        // private MediaStream _combinedStream;
+        
         private MediaStreamTrack _audioStreamTrack;
         private MediaStreamTrack _videoStreamTrack;
         
         private int _tracksCount = 0;
         
-        private void CreateAudioStreamTrack() 
+        private void CreateAudioStreamTrack()
         {
-            _audioStreamTrack = new AudioStreamTrack(sourceAudio);
+            //_audioStreamTrack ??= new AudioStreamTrack(sourceAudioToWebRTC);
+            _audioStreamTrack ??= new AudioStreamTrack(sourceAudio);
         }
 
         private void StopTracks()
@@ -949,8 +1102,6 @@ namespace Telecylette.WebRTC
             if (_tracksCount <= 0) 
                 return;
             
-            // TODO: controlla questa roba - haha thank you for beautiful italian comments
-            // _combinedStream = new MediaStream();
             _tracksCount = 0;
         }
 
@@ -958,34 +1109,37 @@ namespace Telecylette.WebRTC
 
         #region DATA CHANNEL
         
-        // !!! WARNING !!!
-        // Please note that DataChannels are abandoned - Don't put any new functions into data channels
-        private bool _channelAvailable = false;
-        
-        private void CloseDataChannels()
+        private void CloseCameraChannels()
         {
-            if (_phoneDataChannel != null && _phoneDataChannel.ReadyState == RTCDataChannelState.Open)
-                _phoneDataChannel.Close();
-            
-            if (_cameraDataChannel != null && _cameraDataChannel.ReadyState == RTCDataChannelState.Open)
-                _cameraDataChannel.Close();
-
-            if (_cadenceDataChannel != null && _cadenceDataChannel.ReadyState == RTCDataChannelState.Open)
+            if (_bitrateDataChannel is { ReadyState: RTCDataChannelState.Open })
             {
-                // StopSendingCadenceData();
+                StopSendingBitrateData();
+                _bitrateDataChannel.Close();
+            }
+            
+            if (_fpsDataChannel is { ReadyState: RTCDataChannelState.Open })
+            {
+                StopSendingFPSData();
+                _fpsDataChannel.Close();
+            }
+        }
+
+        private void ClosePhoneChannels()
+        {
+            if (_cadenceDataChannel is { ReadyState: RTCDataChannelState.Open })
+            {
+                StopSendingCadenceData();
                 _cadenceDataChannel.Close();
             }
         }
 
         private void OnOpenDataChannel()
         {
-            _channelAvailable = true;
             Debug.Log("Data channel opened");
         }
 
         private void OnCloseDataChannel()
         {
-            _channelAvailable = false;
             Debug.Log("Data channel closed");
         }
 
@@ -998,74 +1152,47 @@ namespace Telecylette.WebRTC
 
         #region CAMERA DATA CHANNEL
         
-        // DEPRECATED: this data channel is not created on remote client anymore
-        
-        private RTCDataChannel _cameraDataChannel;
-        private string _cameraDataChannelLabel = "Camera channel";
-        
-        private void ListenToCameraDataChannel()
+        private RTCDataChannel _fpsDataChannel;
+        private RTCDataChannel _bitrateDataChannel;
+        private const string FPS_DATA_CHANNEL_LABEL = "received_fps";
+        private const string BITRATE_DATA_CHANNEL_LABEL = "received_bitrate";
+        private const float DATA_INTERVAL = 1f; // transmission rate: 1 sec
+
+        private void OnCameraDataChannel(RTCDataChannel channel)
         {
-            // DO NOT create camera data channel locally, wait on remote peer
-            // _cameraDataChannel = _cameraPeerConnection.CreateDataChannel(_cameraDataChannelLabel);
-            _cameraPeerConnection.OnDataChannel = channel =>
+            switch (channel.Label)
             {
-                if (channel.Label != _cameraDataChannelLabel)
-                {
-                    Debug.Log("Camera Data channel discarded, incoming label is " + channel.Label);
+                case FPS_DATA_CHANNEL_LABEL:
+                    _fpsDataChannel = channel;
+                    Debug.Log("FPS Data channel received");
+                    StartSendingFPSData();
+                    break;
+                case BITRATE_DATA_CHANNEL_LABEL:
+                    _bitrateDataChannel = channel;
+                    Debug.Log("Bitrate Data channel received");
+                    StartSendingBitrateData();
+                    break;
+                default:
+                    Debug.Log("Data channels discarded, incoming label(s) is/are: " + channel.Label);
                     return;
-                }
-                
-                _cameraDataChannel = channel;
-                Debug.Log("Camera Data channel created");
-                
-                _cameraDataChannel.OnMessage = OnMessageDataChannel;
-                _cameraDataChannel.OnOpen = OnOpenDataChannel;
-                _cameraDataChannel.OnClose = OnCloseDataChannel;
-                
-                // start audio
-                if (!_haveOtherClientsJoined || !_hasThisClientJoined)
-                {
-                    Debug.Log("Audio connection not established yet");
-                    return;
-                }
-            
-                // Call(_phonePeerName);
-                // CaptureAudioStart();
-                //
-                // StartSendingCadenceData();
-            };
+            }
+
+            channel.OnMessage = OnMessageDataChannel;
+            channel.OnOpen = OnOpenDataChannel;
+            channel.OnClose = OnCloseDataChannel;
         }
 
         #endregion
-
-        #region AUDIO DATA CHANNEL
         
-        // DEPRECATED: this data channel is not created on remote client anymore
-
-        private RTCDataChannel _phoneDataChannel;
-        private string _phoneDataChannelLabel = "Smartphone channel";
-
-        private void CreatePhoneDataChannel()
-        {
-            _channelAvailable = false;
-            
-            _phoneDataChannel = _phonePeerConnection.CreateDataChannel(_phoneDataChannelLabel);
-            
-            _phoneDataChannel.OnMessage = OnMessageDataChannel;
-            _phoneDataChannel.OnOpen = OnOpenDataChannel;
-            _phoneDataChannel.OnClose = OnCloseDataChannel;
-        }
-
-        #endregion
-
         #region CADENCE DATA CHANNEL
-        
+       
         [Header("Cadence Data Channel")]
-        [SerializeField] private float cadenceDataInterval = 0f;
+        [SerializeField] private SensorModule sensorModule;
+        [SerializeField] private float cadenceDataInterval = 1f;
 
         private RTCDataChannel _cadenceDataChannel;
-        private string _cadenceDataChannelLabel = "Cadence channel";
-        
+        private const string CADENCE_DATA_CHANNEL_LABEL = "cycling_speed";
+
         private void CreateCadenceDataChannel()
         {
             RTCDataChannelInit dataChannelInit = new RTCDataChannelInit
@@ -1074,35 +1201,115 @@ namespace Telecylette.WebRTC
                 maxRetransmits = -1,
             };
             
-            _cadenceDataChannel = _phonePeerConnection.CreateDataChannel(_cadenceDataChannelLabel, dataChannelInit);
-            
+            _cadenceDataChannel = _phonePeerConnection.CreateDataChannel(CADENCE_DATA_CHANNEL_LABEL, dataChannelInit);
+
             _cadenceDataChannel.OnMessage = OnMessageDataChannel;
             _cadenceDataChannel.OnOpen = OnOpenDataChannel;
             _cadenceDataChannel.OnClose = OnCloseDataChannel;
         }
+        
+        #endregion
 
-        // public void StartSendingCadenceData()
-        // {
-        //     StartCoroutine(SendCadenceDataCoroutine());
-        // }
-        //
-        // public void StopSendingCadenceData()
-        // {
-        //     StopCoroutine(SendCadenceDataCoroutine());
-        // }
-        //
-        // private IEnumerator SendCadenceDataCoroutine()
-        // {
-        //     // TODO: Dummy data, replace it with real cadence data
-        //     float data = 0.0f;
-        //     
-        //     while (_cadenceDataChannel != null && _cadenceDataChannel.ReadyState == RTCDataChannelState.Open)
-        //     {
-        //         _cadenceDataChannel.Send(data.ToString());
-        //         
-        //         yield return new WaitForSeconds(cadenceDataInterval);
-        //     }
-        // }
+        #region DATA SENDING
+
+        private Coroutine _sendFPSCoroutine;
+        private Coroutine _sendBitrateCoroutine;
+        private Coroutine _sendCadenceCoroutine;
+
+        private void StartSendingFPSData()
+        {
+            _sendFPSCoroutine = StartCoroutine(SendFPSDataCoroutine());
+
+        }
+
+        private void StopSendingFPSData()
+        {
+            if (_sendFPSCoroutine != null)
+                StopCoroutine(_sendFPSCoroutine);
+            _sendFPSCoroutine = null;
+        }
+
+        private IEnumerator SendFPSDataCoroutine()
+        {
+            if(_fpsDataChannel is {ReadyState: RTCDataChannelState.Closed})
+            {
+                Debug.LogWarning("Cannot send data on FPS Data Channel: closed");
+                yield break;
+            }
+
+            yield return new WaitUntil(() => _fpsDataChannel is not { ReadyState: RTCDataChannelState.Connecting });
+
+            while (_fpsDataChannel is { ReadyState: RTCDataChannelState.Open })
+            {
+                _fpsDataChannel.Send(Framerate.ToString(CultureInfo.InvariantCulture));
+                Debug.Log("Sending FPS data to camera: " + Framerate);
+
+                yield return new WaitForSeconds(DATA_INTERVAL);
+            }
+        }
+
+        private void StartSendingBitrateData()
+        {
+            _sendBitrateCoroutine = StartCoroutine(SendBitrateDataCoroutine());
+        }
+
+        private void StopSendingBitrateData()
+        {
+            if (_sendBitrateCoroutine != null)
+                StopCoroutine(_sendBitrateCoroutine);
+            _sendBitrateCoroutine = null;
+        }
+
+        private IEnumerator SendBitrateDataCoroutine()
+        {
+            if(_bitrateDataChannel is {ReadyState: RTCDataChannelState.Closed})
+            {
+                Debug.LogWarning("Cannot send data on Bitrate Data Channel: closed");
+                yield break;
+            }
+
+            yield return new WaitUntil(() => _bitrateDataChannel is not { ReadyState: RTCDataChannelState.Connecting });
+
+            while (_bitrateDataChannel is { ReadyState: RTCDataChannelState.Open })
+            {
+                _bitrateDataChannel.Send(Bitrate.ToString(CultureInfo.InvariantCulture));
+                Debug.Log("Sending Bitrate data to camera: " + Bitrate);
+
+                yield return new WaitForSeconds(DATA_INTERVAL);
+            }
+        }
+
+        private void StartSendingCadenceData()
+        {
+            _sendCadenceCoroutine = StartCoroutine(SendCadenceDataCoroutine());
+        }
+        
+        private void StopSendingCadenceData()
+        {
+            if (_sendCadenceCoroutine != null)
+                StopCoroutine(_sendCadenceCoroutine);
+            _sendCadenceCoroutine = null;
+        }
+        
+        private IEnumerator SendCadenceDataCoroutine()
+        {
+            if(_cadenceDataChannel is {ReadyState: RTCDataChannelState.Closed})
+            {
+                Debug.LogWarning("Cannot send data on Cadence Data Channel: closed");
+                yield break;
+            }
+
+            yield return new WaitUntil(() => _cadenceDataChannel is not { ReadyState: RTCDataChannelState.Connecting });
+
+            while (_cadenceDataChannel is { ReadyState: RTCDataChannelState.Open })
+            {
+                var cadence = SensorModule._smoothedCadence;
+                _cadenceDataChannel.Send(cadence.ToString(CultureInfo.InvariantCulture));
+                Debug.Log("Sending cadence data to phone: " + cadence);
+
+                yield return new WaitForSeconds(cadenceDataInterval);
+            }
+        }
 
         #endregion
 
@@ -1118,6 +1325,12 @@ namespace Telecylette.WebRTC
                 return;
             
             captureFromTexture.SetSourceTexture(tex);
+            // captureFromTexture.FilenamePrefix = filenameID + "-" + "Rec-" + DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss");
+            captureFromTexture.FilenamePrefix = "Video" + "_" + "ID" + "_" + AppStart.ID + "_" + "SESSION" + "_" + AppStart.SESSION;
+
+            //captureFromTexture.ForceAudioInputDeviceIndex = micDropdown.value;
+            //captureFromTexture.UnityAudioCapture;
+            //captureFromTexture.FrameRate = Framerate;
         }
 
         public void StartRecording()
@@ -1161,7 +1374,6 @@ namespace Telecylette.WebRTC
             {
                 Debug.Log("Bandwidth update, failed to find given modifier");
                 // insert b= after c= line.
-                // console.log("Attributo b non trovato", )
                 
                 // newSdp = sdp.Replace(/c=IN (.*)\r\n/, "c=IN $1\r\nb=" + modifier + ":" + bandwidth + "\r\n")
                 
@@ -1173,7 +1385,6 @@ namespace Telecylette.WebRTC
             else 
             {
                 Debug.Log("Bandwidth update, found given modifier");
-                // console.log("Attributo b sostituito")
                 // newSdp = sdp.Replace(
                 //     new RegExp("b=" + modifier + ":.*\r\n"),
                 //     "b=" + modifier + ':' + bandwidth + "'\r\n"
@@ -1185,8 +1396,6 @@ namespace Telecylette.WebRTC
                 newSdp = Regex.Replace(sdp, pattern, replacement);
             }
 
-            // Debug.Log("Modifica effettuata:" + newSdp == sdp);
-            
             return newSdp;
         }
         
@@ -1197,7 +1406,9 @@ namespace Telecylette.WebRTC
         // Microphone is found by Unity's utility class Microphone
         [Header("Microphone Configuration")]
         [SerializeField] private TMP_Dropdown micDropdown;
-        
+        [SerializeField] private float amplitude;
+        private readonly int sampleWindow = 128;
+
         private string _curMicName;
         
         private void InitMicrophone()
@@ -1207,6 +1418,7 @@ namespace Telecylette.WebRTC
             
             micDropdown.options.Clear();
             micDropdown.options.AddRange(Microphone.devices.Select(device => new TMP_Dropdown.OptionData { text = device }));
+            //micDropdown.options.AddRange(Microphone.devices.)
             micDropdown.interactable = true;
         }
 
@@ -1240,7 +1452,8 @@ namespace Telecylette.WebRTC
                 capabilities.codecs.Where(codec => !excludeCodecMimeType.Contains(codec.mimeType)).ToArray();
             
             var list = _availableCodecs
-                .Select(codec => new TMP_Dropdown.OptionData { text = codec.mimeType + " " + codec.sdpFmtpLine })
+                .Select(codec => new TMP_Dropdown.OptionData { text = codec.mimeType})
+                //.Select(codec => new TMP_Dropdown.OptionData { text = codec.mimeType + " " + codec.sdpFmtpLine })
                 .ToList();
             
             codecDropdown.options.Clear();
@@ -1253,7 +1466,7 @@ namespace Telecylette.WebRTC
             if (!useManualCodec)
                 return;
             
-            RTCRtpCodecCapability[] codecs = null;
+            RTCRtpCodecCapability[] codecs;
             if (codecDropdown.value == 0)
             {
                 codecs = RTCRtpSender.GetCapabilities(TrackKind.Video).codecs;
@@ -1284,21 +1497,27 @@ namespace Telecylette.WebRTC
         [SerializeField] private TextMeshProUGUI byteRateText;
         [SerializeField] private TextMeshProUGUI framerateText;
         [SerializeField] private TextMeshProUGUI jitterText;
+        [SerializeField] private TextMeshProUGUI sensorText;
 
         public Text TestUI;
 
         public float Bitrate { get; private set; }
         public float Framerate { get; private set; }
         public float Jitter { get; private set; }
+        private float Sensor { get; set; }
 
-        public void StartVideoStats()
+        private Coroutine _statsCoroutine;
+
+        private void StartVideoStats()
         {
-            StartCoroutine(DisplayPeerConnectionStatsCoroutine(_cameraPeerConnection));
+            _statsCoroutine = StartCoroutine(DisplayPeerConnectionStatsCoroutine(_cameraPeerConnection));
         }
-        
-        public void StopVideoStats()
+
+        private void StopVideoStats()
         {
-            StopCoroutine(DisplayPeerConnectionStatsCoroutine(_cameraPeerConnection));
+            if (_statsCoroutine != null)
+                StopCoroutine(_statsCoroutine);
+            _statsCoroutine = null;
         }
         
         // public void StartAudioStats()
@@ -1390,6 +1609,7 @@ namespace Telecylette.WebRTC
                 ulong curBytesReceived = inBoundStats.bytesReceived;
                 Framerate = (float)inBoundStats.framesPerSecond;
                 Jitter = (float)inBoundStats.jitter;
+                Sensor = SensorModule._cadence;
                 
                 // float byteRate = (curBytesReceived - prevBytesReceived) / (float)(curTimeStamp - prevTimeStamp);
                 float byteRate = (curBytesReceived - prevBytesReceived) / statsUpdateInterval;
@@ -1428,17 +1648,16 @@ namespace Telecylette.WebRTC
                     codecStats.payloadType
                 );
 
-                byteRateText.text = string.Format("Bitrate = {0} Mb/s", Bitrate);
+                byteRateText.text = $"Bitrate = {Bitrate} Mb/s";
                 // outboundByteRateText.text = string.Format("Outbound byte Rate = {0} bytes/s", outboundByteRate);
 
-                framerateText.text = string.Format("Framerate = {0} fps", Framerate);
+                framerateText.text = $"Framerate = {Framerate} fps";
 
-                jitterText.text = string.Format("Jitter = {0} ms ", Jitter);
+                jitterText.text = $"Jitter = {Jitter} ms ";
 
-                TestUI.text = string.Format(
-                    "Bitrate = {0} Mb/s\nFramerate = {1} fps\nJitter = {2} ms\nResolution = {3}",
-                    Bitrate, Framerate, Jitter, 0f
-                );
+                TestUI.text =
+                    $"Bitrate = {Bitrate} Mb/s\nFramerate = {Framerate} fps\nJitter = {Jitter} ms\nResolution = {0f}";
+                sensorText.text = $"Cadence = {Sensor} RPM";
             }
         }
 
@@ -1453,7 +1672,7 @@ namespace Telecylette.WebRTC
         [SerializeField] private float lowestValidCadence = 5f;
         [SerializeField] [Range(0, 1f)] private float cadenceTolerance = 0.05f;
         
-        private List<float> _cadenceBuffer = new List<float>();
+        private readonly List<float> _cadenceBuffer = new List<float>();
         private float _prevCadence = 0f;
         
         private bool _wasCadenceValid = true;
@@ -1484,7 +1703,7 @@ namespace Telecylette.WebRTC
             // Debug.Log("Writing cadence data to buffer");
             
             // TODO: Feed actual data from cadence sensor
-            _cadenceBuffer.Add(UnityEngine.Random.Range(0, 100f));
+            _cadenceBuffer.Add(SensorModule._cadence);
         }
 
         private void OnCompleteSpeedMatch()
@@ -1501,7 +1720,7 @@ namespace Telecylette.WebRTC
             bool isChangeAboveThreshold = Mathf.Abs(curCadence - _prevCadence) <= _prevCadence * cadenceTolerance;
             bool isIncreasing = curCadence > _prevCadence;
 
-            Debug.Log("We are about to send a signal, or not xD");
+            Debug.Log("We are about to send a signal, or not");
             SendCadenceData(isCadenceValid, isChangeAboveThreshold, isIncreasing);
 
             _prevCadence = curCadence;
@@ -1581,30 +1800,49 @@ namespace Telecylette.WebRTC
 
         [Header("Download File")] 
         public string filenameID;
+        public string usernameID;
         public string sessionDataPath = "/telecyclette/api/session-data/";
-        public string cameraFilename = "camera.txt";
-        public string phoneFilename = "smartphone.txt";
+        public string cameraFilename = "camera.csv";
+        public string phoneFilename = "smartphone.csv";
+        public string bandwidthFilename = "available_bandwidth.csv";  
         
-        public string downloadFolder = "Data";
+        public string downloadFolder = "Datalog";
+        private bool camFileDownloaded = false;
+        private bool smartphoneFileDownloaded = false;
+        private bool availableBandwidthDownloaded = false;
 
         private IEnumerator DownloadFile(string path, string filename, string destFolder)
         {
-            string destination = Path.Combine(
-                Path.Combine(Application.dataPath, destFolder), 
-                filename + "-" + DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss"));
+            string camDestination = Path.Combine(
+                Path.Combine(Directory.GetCurrentDirectory(), destFolder), 
+                filename + "-" + "camera-" + DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss") + ".csv");
+
+            string phoneDestination = Path.Combine(
+            Path.Combine(Directory.GetCurrentDirectory(), destFolder),
+                filename + "-" + "smartphone-" + DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss") + ".csv");
+
+            string bandwidthDestination = Path.Combine(
+            Path.Combine(Directory.GetCurrentDirectory(), destFolder),
+                filename + "-" + "bandwidth-" + DateTime.Now.ToString("yyyy-MM-dd-HH-mm-ss") + ".csv");
 
             string fullUrlCam = Path.Combine(path, filenameID + "_" + cameraFilename);
             Debug.Log("Downloading from " + fullUrlCam);
             
             using (UnityWebRequest uwr = UnityWebRequest.Get(fullUrlCam))
             {
-                uwr.downloadHandler = new DownloadHandlerFile(destination);
+                uwr.downloadHandler = new DownloadHandlerFile(camDestination);
                 yield return uwr.SendWebRequest();
-        
+
                 if (uwr.result != UnityWebRequest.Result.Success)
+                {
                     Debug.LogWarning($"Failed to download file {filename}: {uwr.error}");
+                }
                 else
-                    Debug.Log($"File successfully downloaded and saved to {destination}");
+                {
+                    Debug.Log($"File successfully downloaded and saved to {camDestination}");
+                    camFileDownloaded = true;
+                    DownloadCompleted();
+                }
             }
             
             string fullUrlPhone = Path.Combine(path, filename + "_" + phoneFilename);
@@ -1612,37 +1850,175 @@ namespace Telecylette.WebRTC
             
             using (UnityWebRequest uwr = UnityWebRequest.Get(fullUrlPhone))
             {
-                uwr.downloadHandler = new DownloadHandlerFile(destination);
+                uwr.downloadHandler = new DownloadHandlerFile(phoneDestination);
                 yield return uwr.SendWebRequest();
-            
+
                 if (uwr.result != UnityWebRequest.Result.Success)
+                {
                     Debug.LogWarning($"Failed to download file {filename}: {uwr.error}");
+                }
                 else
-                    Debug.Log($"File successfully downloaded and saved to {destination}");
+                {
+                    Debug.Log($"File successfully downloaded and saved to {phoneDestination}");
+                    smartphoneFileDownloaded = true;
+                    DownloadCompleted();
+                }
             }
+
+            string fullUrlBandwidth = Path.Combine(path, filename + "_" + bandwidthFilename);
+            Debug.Log("Downloading from " + fullUrlBandwidth);
             
-            // TEST ONLY
-            string fullUrlTest = Path.Combine(path, "message.txt");
-            Debug.Log("Downloading from " + fullUrlTest);
-            
-            using (UnityWebRequest uwr = UnityWebRequest.Get(fullUrlTest))
+            using (UnityWebRequest uwr = UnityWebRequest.Get(fullUrlBandwidth))
             {
-                uwr.downloadHandler = new DownloadHandlerFile(destination);
+                uwr.downloadHandler = new DownloadHandlerFile(bandwidthDestination);
                 yield return uwr.SendWebRequest();
-        
+            
                 if (uwr.result != UnityWebRequest.Result.Success)
+                {
                     Debug.LogWarning($"Failed to download file {filename}: {uwr.error}");
+                }
                 else
-                    Debug.Log($"File successfully downloaded and saved to {destination}");
+                {
+                    Debug.Log($"File successfully downloaded and saved to {phoneDestination}");
+                    availableBandwidthDownloaded = true;
+                    DownloadCompleted();
+                }
             }
         }
 
         #endregion
 
+        #region GRAPHICAL USER INTERFACE
+
+        [Header("User Interface")]
+        [SerializeField] private TMP_InputField roomNameInput;
+        [SerializeField] private GameObject loginPanel;
+        [SerializeField] private GameObject mainPanel;
+        [SerializeField] private GameObject debugPanel;
+        [SerializeField] private GameObject stopButton;
+        [SerializeField] private TMP_Dropdown roomSelectDropdown;
+        [SerializeField] private Image camIndicator;
+        [SerializeField] private Image phoneIndicator;
+        [SerializeField] private Image serverIndicator;
+        [SerializeField] private Image micIndicator;
+        [SerializeField] private Image volumeIndicator;
+
+
+        [SerializeField] private Color colorOff;
+        [SerializeField] private Color colorOn;
+        [SerializeField] private Color colorIdle;
+
+
+        private void SetupGUIonStart()
+        {
+            loginPanel.SetActive(true);
+            mainPanel.SetActive(true);
+            mainPanel.GetComponent<Image>().enabled = true;
+            debugPanel.SetActive(false);
+            stopButton.SetActive(false);
+        }
+
+        public void ChangeRoom()
+        {
+            roomName = roomSelectDropdown.value switch
+            {
+                0 => "YN30106921",
+                1 => "YN30105988",
+                2 => "test",
+                _ => "default name"
+            };
+        }
+
+        private void DownloadCompleted()
+        {
+            if (smartphoneFileDownloaded && camFileDownloaded && availableBandwidthDownloaded)
+            {
+                #if UNITY_EDITOR
+                                UnityEditor.EditorApplication.isPlaying = false;
+                #else
+                        Application.Quit();
+                #endif
+                //stopButton.SetActive(true);
+            }
+        }
+
+        private void ConnectionIndicator(string client, int state)
+        {
+            if (client.Contains("smartphone"))
+            {
+                phoneIndicator.color = state switch
+                {
+                    0 => colorOff,
+                    1 => colorIdle,
+                    _ => colorOn
+                };
+            }
+
+            if (client.Contains("camera"))
+            {
+                camIndicator.color = state switch
+                {
+                    0 => colorOff,
+                    1 => colorIdle,
+                    _ => colorOn
+                };
+            }
+        }
+
+
+        private void ServerConnectionIndicator(int state)
+        {
+            serverIndicator.color = state switch
+            {
+                0 => colorOff,
+                1 => colorIdle,
+                _ => colorOn
+            };
+        }
+
+        private void PhoneConnectionIndicator(int state)
+        {
+            phoneIndicator.color = state switch
+            {
+                0 => colorOff,
+                1 => colorIdle,
+                _ => colorOn
+            };
+        }
+
+        private void CamConnectionIndicator(int camState)
+        {
+            camIndicator.color = camState switch
+            {
+                0 => colorOff,
+                1 => colorIdle,
+                _ => colorOn
+            };
+        }
+
+        private void MicConnectionIndicator(int state)
+        {
+            micIndicator.color = state switch
+            {
+                0 => colorOff,
+                1 => colorIdle,
+                _ => colorOn
+            };
+        }
+
+        public void ReloadScene()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            SceneManager.LoadScene(scene.name);
+        }
+
+        #endregion
+
         #region DEBUG
-        
+
         [Header("Debug")]
         [SerializeField] private bool isDebug;
+
         [SerializeField] private TextMeshProUGUI socketConnectedText;
 
         private void InitDebug()
@@ -1650,7 +2026,7 @@ namespace Telecylette.WebRTC
             if (!isDebug) 
                 return;
             
-            receiveRenderer.material.SetTexture("_BaseColor", testTexture);
+            receiveRenderer.material.SetTexture(MainTex, testTexture);
         }
 
         private void UpdateDebug()
@@ -1662,10 +2038,49 @@ namespace Telecylette.WebRTC
             socketConnectedText.text = (_socket == null ? "Client not connected" : "Client connected: " + _socket.Connected);
         }
 
+        private IEnumerator MicrophoneAmplitude()
+        {
+
+            while (_phonePeerConnection.SignalingState == RTCSignalingState.Stable)
+            {
+                amplitude = CalculateMicrophoneAmplitude();
+                volumeIndicator.fillAmount = amplitude;
+
+                Debug.Log("Microphone amplitude: " + amplitude);
+                yield return null;
+            }
+            yield return 0; 
+        }
+
+        private float CalculateMicrophoneAmplitude()
+        {
+            {
+                float[] audioSamples = new float[128];
+                float sample = 0;
+                float min = 0;
+                float max = 1;
+                
+                sourceAudio.GetOutputData(audioSamples, micDropdown.value);
+                foreach (float s in audioSamples)
+                {
+                    sample += Mathf.Abs(s);
+                }
+        
+                float output = sample / sampleWindow * 100.0f;
+                if (output > 0.001f) // due to background noise on non-connected mics, there will always be a little bit of feedback. 0.001 represents an estimated threshold
+                {
+                    MicConnectionIndicator(2);
+                }
+        
+                return Mathf.Clamp(output,min,max);
+        
+            }
+        }
+
         #endregion
 
         #region LEGACY
-        
+
         public void LiveStream()
         {
             // TODO: figure out remote video
@@ -1679,6 +2094,16 @@ namespace Telecylette.WebRTC
             // remoteVideo.play();
             
             // CaptureAudioStart();
+        }
+
+        public bool BothClientsJoined()
+        {
+            if (_hasThisClientJoined && _haveOtherClientsJoined)
+            {
+                return true;
+            }
+            else
+                return false;
         }
         
         private IEnumerator EmitCoroutine(string eventName, string content)
@@ -1704,4 +2129,5 @@ namespace Telecylette.WebRTC
         Average,
         Median
     }
+
 }

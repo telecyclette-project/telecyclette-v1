@@ -53,6 +53,8 @@ public class AppStart : MonoBehaviour
 
     public static VideoPlayer myVideoplayer;
 
+    public GameObject RearView;
+
     // Start is called before the first frame update
     void Start() 
     {
@@ -99,6 +101,7 @@ public class AppStart : MonoBehaviour
         myVideoplayer = gameObject.GetComponent<VideoPlayer>();
         fnVideo = fnVideo1;
         myVideoplayer.url = folderVideo + fnVideo1;
+
         myVideoplayer.Prepare();
         myVideoplayer.Stop();
 
@@ -144,11 +147,11 @@ public class AppStart : MonoBehaviour
         RenderSettings.skybox.SetFloat("_Rotation", horizontalOffset);
         if (Input.GetKeyDown(KeyCode.LeftArrow))
         {
-            horizontalOffset = horizontalOffset - 1f;
+            horizontalOffset = horizontalOffset - 10f;
         }
         if (Input.GetKeyDown(KeyCode.RightArrow))
         {
-            horizontalOffset = horizontalOffset + 1f;
+            horizontalOffset = horizontalOffset + 10f;
         }
         horizontalUserOffset = horizontalOffset - 90.0f;
 
@@ -214,6 +217,13 @@ public class AppStart : MonoBehaviour
             sessionstartFlag = true;
         }
 
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            if (RearView != null)
+            {
+                RearView.SetActive(!RearView.activeSelf);
+            }
+        }
         // Exit upon Esc keypress or maximum session duration
         if (Input.GetKeyDown(KeyCode.Escape) || (Time.realtimeSinceStartup - RealTime) > maxDuration)
         {

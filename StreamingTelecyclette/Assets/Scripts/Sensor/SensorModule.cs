@@ -3,6 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using ANT_Managed_Library;
 using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
 
 namespace Telecyclette
 {
@@ -34,14 +37,17 @@ namespace Telecyclette
 
         private void Awake()
         {
+            DeveloperNote = null;
             MonoAwakeSingleton();
             MonoAwakeDataProcessing();
+            SensorConnectionIndicator(0);
         }
 
         // Start is called before the first frame update
         private void Start()
         {
             AutoConnectSensorChannel();
+
             //GameObject.Find("SpeedText").transform.localScale = new Vector3(0, 0, 0);
         }
 
@@ -59,10 +65,16 @@ namespace Telecyclette
 
         private void OnApplicationQuit()
         {
+
+            SensorConnectionIndicator(0);
             Close();
         }
 
         #endregion
+
+
+        [TextArea(6,15)]
+        public string DeveloperNote = "The sensor has to be connected through a ANT+ USB dongle. The sensor offers two modes: speed and cadence. To switch mode, remove the battery first and then insert it again, and the sensor will automatically switch to the other mode. \nSpeed mode = Red LED \nCadence mode = Blue LED";
 
         #region CONNECTION
         // Here list all the methods related to connection to the sensor
@@ -75,6 +87,7 @@ namespace Telecyclette
         [Header("Sensor Connection")]
         [SerializeField] private bool autoConnectWhenStart = true;
         [SerializeField] private bool hideRXFail = true;
+        [SerializeField] private bool outputInConsole;
 
         private AntChannel _speedChannel = null;
         private AntChannel _cadenceChannel = null;
@@ -82,6 +95,11 @@ namespace Telecyclette
 
         private bool _hasConnectedToCadenceChannel = false;
         private bool _hasConnectedToSpeedChannel = false;
+        [SerializeField] private Image sensorIndicator;
+
+        [SerializeField] private Color colorOff;
+        [SerializeField] private Color colorOn;
+        [SerializeField] private Color colorIdle;
 
         public void AutoConnectSensorChannel()
         {
@@ -139,6 +157,7 @@ namespace Telecyclette
 
         private void AutoConnectViaBackgroundScanChannel()
         {
+            SensorConnectionIndicator(1);
             _backgroundScanChannel = AntManager.Instance.OpenBackgroundScanChannel(0);
 
             _backgroundScanChannel.onReceiveData += OnReceiveBackgroundScanDataAndAutoConnect;
@@ -210,6 +229,7 @@ namespace Telecyclette
             _cadenceChannel = null;
 
             _hasConnectedToCadenceChannel = false;
+            SensorConnectionIndicator(0);
         }
 
         private void CloseBackgroundScanChannel()
@@ -354,10 +374,11 @@ namespace Telecyclette
                     CreateSpeedChannel(deviceNumber, transType);
                     break;
                 default:
-                    CommonUtils.DebugLog("Scan Found Found Unknown device");
+                    CommonUtils.DebugLog("Scan Found Unknown device");
                     break;
             }
 
+            SensorConnectionIndicator(2);
             CloseBackgroundScanChannel();
         }
 
@@ -541,13 +562,39 @@ namespace Telecyclette
 
             foreach (string log in _logDisplay)
                 // dataDisplay.text += log;
+                if (outputInConsole)
                 Debug.Log(log);
         }
 
         #endregion
 
+        #region Data output
+
+        [Header("Sensor Connection")]
+        [SerializeField] private TextMeshProUGUI jitterText;
+
+
+
+        #endregion
+
+        private void SensorConnectionIndicator(int sensorState)
+        {
+            if (sensorState == 0)
+            {
+                sensorIndicator.color = colorOff;
+            }
+            else if (sensorState == 1)
+            {
+                sensorIndicator.color = colorIdle;
+            }
+            else
+            {
+                sensorIndicator.color = colorOn;
+            }
+        }
+
         #region LEGACY
-        
+
         // Here list all the legacy code that were created before the refactoring
 
         // private void OnReceiveBackgroundScanData(Byte[] data)

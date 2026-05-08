@@ -5,7 +5,8 @@ using System.Collections.Generic;
 public class AugmentedGaze : MonoBehaviour
 {
 
-    private const float horizRotation = 0.0f;
+    private const float horizRotation = 0f;
+    private const float vertRotation = 0f;
 
     private const float rad2deg = 180.0f / 3.14159f;
     const double headrear = 60;
@@ -67,23 +68,27 @@ public class AugmentedGaze : MonoBehaviour
             if (poseHeadRot.y < 0) { y = -y; }
             poseRigRot.y = (float)y + horizRotation;
         }
-        poseRigRot.x = 0f;
+        poseRigRot.x = 0f + vertRotation;
         poseRigRot.z = 0f;
 
         // Apply augmented gaze
         myRig.transform.eulerAngles = poseRigRot;
 
-        // Timing log (list)
-        InstTiming.Add(AppStart.CurrentTime);
+        if (AppStart.sessionData == true)
+        {
+            // Timing log (list)
+            InstTiming.Add(AppStart.CurrentTime);
 
-        // Original head pose-rotation log (list)
-        InstposeHeadRot.Add(poseHeadRot);
+            // Original head pose-rotation log (list)
+            InstposeHeadRot.Add(poseHeadRot);
 
-        // Transformed head pose-rotation log (list)
-        InstposeRigRot.Add(poseRigRot);
+            // Transformed head pose-rotation log (list)
+            InstposeRigRot.Add(poseRigRot);
 
-        // Original head pose2-translation log (list)
-        InstposeHeadTransl.Add(poseHeadTransl);
+            // Original head pose2-translation log (list)
+            InstposeHeadTransl.Add(poseHeadTransl);
+        }
+        //Debug.Log("Time = " + AppStart.CurrentTime + ", Original head pose = " + poseHeadRot + ", Transformed head pose = " + poseRigRot);
 
     }
 

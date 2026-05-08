@@ -460,6 +460,8 @@
 "Assets/Scripts/CdS/FanManager.cs"
 "Assets/Scripts/CdS/LogSave.cs"
 "Assets/Scripts/CdS/M2MqttTelecyclette.cs"
+"Assets/Scripts/CdS/QuestLinkUpscaleGovernor.cs"
+"Assets/Scripts/CdS/RearViewMirror360.cs"
 "Assets/Scripts/CdS/SpeedControl.cs"
 "Assets/Scripts/Misc/CommonUtils.cs"
 "Assets/Scripts/Misc/DisplayFPS.cs"

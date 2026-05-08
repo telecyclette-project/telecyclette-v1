@@ -1,6 +1,6 @@
 // Made with Amplify Shader Editor v1.9.3.3
 // Available at the Unity Asset Store - http://u3d.as/y3X 
-Shader "CullFrontShader"
+Shader "Unlit/CullFrontShader"
 {
 	Properties
 	{
@@ -12,7 +12,7 @@ Shader "CullFrontShader"
 	SubShader
 	{
 		Tags{ "RenderType" = "Opaque"  "Queue" = "Geometry+0" }
-		Cull Front
+		Cull Front	
 		CGPROGRAM
 		#pragma target 3.0
 		#pragma surface surf Standard keepalpha addshadow fullforwardshadows 
