@@ -5,14 +5,14 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".activity.UsernameActivity">
-
+    tools:context=".view.activity.UsernameActivity">
 
     <TextView
         android:id="@+id/twEditUsername"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/UsernameTitle"
+        android:text="@string/username_request"
+        android:textSize="20sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -20,28 +20,29 @@
         app:layout_constraintVertical_bias="0.436" />
 
     <EditText
-        android:id="@+id/etUsername"
+        android:id="@+id/usernameEditText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:autofillHints="@string/username_placeholder"
         android:ems="10"
-        android:hint="@string/Username"
+        android:hint="@string/username_placeholder"
         android:inputType="text"
+        android:textSize="24sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/twEditUsername"
         app:layout_constraintVertical_bias="0.033" />
 
     <Button
-        android:id="@+id/btnUsername"
+        android:id="@+id/usernameConfirm"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/UsernameButton"
+        android:text="@string/confirm"
+        android:textSize="20sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/etUsername"
+        app:layout_constraintTop_toBottomOf="@+id/usernameEditText"
         app:layout_constraintVertical_bias="0.087" />
 </androidx.constraintlayout.widget.ConstraintLayout>

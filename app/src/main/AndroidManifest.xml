@@ -12,8 +12,6 @@
         android:glEsVersion="0x00020000"
         android:required="true" />
 
-
-
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
@@ -32,9 +30,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-
-
-
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="true"
@@ -46,18 +43,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ThetaSmartphone"
         android:usesCleartextTraffic="true"
-        tools:targetApi="31">
+        >
         <service
             android:name=".CallService"
             android:foregroundServiceType="microphone|camera|location" />
         <activity
-            android:name=".activity.UsernameActivity"
+            android:name=".view.activity.UsernameActivity"
             android:exported="false" />
         <activity
-            android:name=".activity.LiveActivity"
+            android:name=".view.activity.CallActivity"
             android:exported="false" />
         <activity
-            android:name=".activity.StartActivity"
+            android:name=".view.activity.StartActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -66,7 +63,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".activity.SetupActivity"
+            android:name=".view.activity.RoomCodeActivity"
             android:exported="false" />
     </application>
 

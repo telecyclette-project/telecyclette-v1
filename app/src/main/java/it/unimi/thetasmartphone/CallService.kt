@@ -7,204 +7,318 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.location.Location
+import android.location.LocationListener
 import android.location.LocationManager
-import android.media.AudioManager
-import android.os.Build
-import android.os.Bundle
 import android.os.IBinder
-import android.util.Log
 import androidx.core.app.NotificationCompat
-import it.unimi.thetasmartphone.activity.LiveActivity
-import it.unimi.thetasmartphone.callback.LiveCallback
-import it.unimi.thetasmartphone.callback.ServiceCallback
-import it.unimi.thetasmartphone.network.SignallingServer
-import it.unimi.thetasmartphone.network.WebRTC
+import androidx.core.content.ContextCompat
+import it.unimi.thetacamera.call.messages.WebRTCMessage
+import it.unimi.thetacamera.call.messages.WebRTCOffer
+import it.unimi.thetasmartphone.model.api.CallParameters
+import it.unimi.thetasmartphone.model.api.CommunicationController
+import it.unimi.thetasmartphone.model.call.SignalingServer
+import it.unimi.thetasmartphone.model.call.WebRTCManager
+import it.unimi.thetasmartphone.model.call.callback.SignalingServerEventHandler
+import it.unimi.thetasmartphone.model.call.callback.WebRTCEventHandler
+import it.unimi.thetasmartphone.model.cycling_speed.CyclingSpeedFeedbackManager
+import it.unimi.thetasmartphone.model.cycling_speed.DiscreteFeedbackPolicy
+import it.unimi.thetasmartphone.model.preferences.CallPreferences
+import it.unimi.thetasmartphone.utils.Logger
+import it.unimi.thetasmartphone.view.AudioFeedbackController
+import it.unimi.thetasmartphone.view.activity.CallActivity
+import it.unimi.thetasmartphone.view_model.CallEventListener
+import it.unimi.thetasmartphone.view_model.CallEventListener.CallStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import org.webrtc.IceCandidate
+import org.webrtc.PeerConnection
 
-class CallService : Service(), ServiceCallback {
+class CallService : Service(), SignalingServerEventHandler, CallEventListener, WebRTCEventHandler {
 
-    private lateinit var  locationManager: LocationManager
-    private lateinit var webRTC: WebRTC
-    private lateinit var signalling: SignallingServer
-    private lateinit var audioManager: AudioManager
-    private var liveCallback: LiveCallback? = null
-    private var volume: Int = 0
+    private var webRTCManager: WebRTCManager? = null
+    private var server: SignalingServer? = null
 
-    private val ACTION_START_SERVICE = "StartService"
-    private val ACTION_STOP_CALL = "StopCall"
-    private val ACTION_START_CALL = "StartCall"
+    private val callData: CallPreferences by lazy { CallPreferences(applicationContext) }
 
-    override fun onCreate() {
-        super.onCreate()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val serviceChannel = NotificationChannel(
-                "WebRTCServiceChannel",
-                "WebRTC Service Channel",
-                NotificationManager.IMPORTANCE_DEFAULT
-            )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(serviceChannel)
-        }
+    private val audioFeedbackManager: AudioFeedbackController by lazy { AudioFeedbackController(applicationContext) }
+    private var cyclingSpeedFeedbackManager : CyclingSpeedFeedbackManager? = null
+
+    private var locationListener: LocationListener? = null
+    private val isAcquiringLocationData
+        get() = locationListener != null
+
+    private val activityCallback: CallEventListener?
+        get() = CallbackHandler.callback
+
+    companion object {
+        val TAG = CallService::class.simpleName
+        const val NOTIFICATION_CHANNEL_ID = "TelecycletteNotificationChannel"
+        const val NOTIFICATION_CHANNEL_NAME = "Notifiche di Telecyclette"
+        const val NOTIFICATION_ID = 1
     }
 
-    private fun startServices() {
-        CoroutineScope(Dispatchers.IO).launch {
-            val notificationIntent = Intent(this@CallService, LiveActivity::class.java)
-            val pendingIntent = PendingIntent.getActivity(this@CallService, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE)
+    object CallbackHandler {
+        var callback: CallEventListener? = null
+    }
 
-            // Configura la notifica per il foreground service
-            val notification = NotificationCompat.Builder(this@CallService, "WebRTCServiceChannel")
-                .setContentTitle("WebRTC Service")
-                .setContentText("Chiamata in corso...")
-                .setSmallIcon(R.drawable.ic_call)
-                .setContentIntent(pendingIntent)
-                .build()
+    enum class Action(val action: String) {
+        INIT_SERVICES("START_SERVICE"),
+        STOP_CALL("STOP_CALL"),
+        START_CALL("START_CALL"),
+        ENABLE_VOLUME("ENABLE_VOLUME"),
+        DISABLE_VOLUME("DISABLE_VOLUME");
 
-            // Avvia il servizio come foreground
-            startForeground(1, notification)
+        fun launch(context: Context) {
+            ContextCompat.startForegroundService(context, getIntent(context))
+        }
 
-            // Esegui setup dei servizi in background
-            withContext(Dispatchers.IO) {
-                setupSensor()
-                setupWebRTC()
-                setupSignalling()
-                setupAudio()
+        private fun getIntent(context: Context): Intent {
+            return Intent(context, CallService::class.java).apply {
+                action = this@Action.action
             }
         }
     }
 
-    private val tag = "WebRTCService"
+    override fun onCreate() {
+        Logger.log(TAG, "CallService created")
+        super.onCreate()
+
+        // Notification channel
+        val notificationChannel = NotificationChannel(
+            NOTIFICATION_CHANNEL_ID,
+            NOTIFICATION_CHANNEL_NAME,
+            NotificationManager.IMPORTANCE_MIN
+        )
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(notificationChannel)
+    }
 
     override fun onBind(intent: Intent?): IBinder? {
-        // Non ci servono legami con l'attività, quindi restituisci null
+        // We don't need to bind to the activity, so return null
         return null
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Qui puoi iniziare a gestire la connessione WebRTC e Signalling
-        // Assumi che CallbackHandler.callback sia l'istanza di MyCallback
+        // Receive intents from the activity and react accordingly
 
-        intent?.let {
-            val action = it.action
+        intent?.action?.let { action ->
+            Logger.log(TAG, "Received intent with action: $action")
+
             when (action) {
-                ACTION_START_SERVICE -> {
-                    Log.d(tag, "Start Services")
-                    liveCallback = CallbackHandler.callback
-
-                    if (liveCallback != null) {
-                        startServices()
-                    } else {
-                        Log.e("LiveService", "MyCallback is null!")
-                    }
-                }
-                ACTION_STOP_CALL -> signalling.stopCall()
-                ACTION_START_CALL -> signalling.startCall()
-
-                else -> Log.e(tag, "Unknown action: $action")
+                Action.INIT_SERVICES.action -> startServices()
+                Action.STOP_CALL.action -> server?.stopCall() ?: Logger.logError(TAG, "Cannot stop call; SignalingServer not initialized")
+                Action.START_CALL.action -> server?.startCall() ?: Logger.logError(TAG, "Cannot start call; SignalingServer not initialized")
+                Action.ENABLE_VOLUME.action -> webRTCManager?.enableVolume()
+                Action.DISABLE_VOLUME.action -> webRTCManager?.disableVolume()
+                else -> Logger.logError(TAG, "Unknown action: $action")
             }
         }
+
         return START_STICKY
     }
 
+    @Synchronized
+    private fun startServices() {
+        Logger.log(TAG, "Starting Services")
+
+        activityCallback?.let {
+            CoroutineScope(Dispatchers.IO).launch {
+                retrieveCallParameters()
+                showNotification()
+                setupSensorDataAcquisition()
+                setupWebRTC()
+                setupSignallingServer()
+            }
+        } ?: Logger.logError(TAG, "Cannot start services; no CallEventListener found")
+    }
+
+    private suspend fun retrieveCallParameters() {
+        val callParameters = (CommunicationController.getCallParameters() ?: CallParameters())
+        onCallParameters(callParameters)
+    }
+
     /**
-     * setup of GPS sensor. this function update the value of latitude and longitude when these values change
+     * Show a notification to keep the service alive
+     */
+    private fun showNotification() {
+        val notificationIntent = Intent(this@CallService, CallActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(this@CallService, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE)
+
+        val notification = NotificationCompat.Builder(this@CallService, NOTIFICATION_CHANNEL_ID).run {
+            setContentTitle(resources.getString(R.string.notification_title))
+            setContentText(resources.getString(R.string.notification_message))
+            setSmallIcon(R.drawable.ic_call)
+            setContentIntent(pendingIntent)
+            build()
+        }
+
+        startForeground(NOTIFICATION_ID, notification)
+    }
+
+    /**
+     * Setup of the GPS sensor to get the location of the device when it is moving
      */
     @SuppressLint("MissingPermission")
-    private fun setupSensor() {
-        // Esegui il setup del sensor in background
+    private fun setupSensorDataAcquisition() {
+        if (isAcquiringLocationData) return
+        Logger.log(TAG, "Enabling GPS")
+
         CoroutineScope(Dispatchers.Main).launch {
-            locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+            val locationManager = getSystemService(LocationManager::class.java)
 
-            // Richiedi aggiornamenti di posizione
-            locationManager.requestLocationUpdates(
-                LocationManager.GPS_PROVIDER,
-                0,
-                0f,
-                object : android.location.LocationListener {
-                    override fun onLocationChanged(location: Location) {
-                        // Passa i dati al thread principale
-                        CoroutineScope(Dispatchers.Main).launch {
-                            // Aggiorna la posizione GPS
-                            signalling.setGPS(location.latitude, location.longitude)
-                        }
-                    }
-
-                    @Deprecated("Deprecated in Java")
-                    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
-
-                    override fun onProviderEnabled(provider: String) {}
-
-                    override fun onProviderDisabled(provider: String) {}
-                }
-            )
+            locationListener = LocationListener {
+                    location ->
+                server?.saveGPSPosition(location.latitude, location.longitude)
+            }.apply {
+                locationManager.requestLocationUpdates(
+                    LocationManager.GPS_PROVIDER,
+                    0,
+                    0F,
+                    this
+                )
+            }
         }
     }
-
 
     private fun setupWebRTC() {
-        // Configurazione del WebRTC
-        webRTC = WebRTC(applicationContext, this)
-        webRTC.connect()
+        if (webRTCManager == null)
+            webRTCManager = WebRTCManager(applicationContext, this)
+        webRTCManager?.initCall()
     }
 
-    private fun setupSignalling() {
-        val serviceCallback = this
-        // Configurazione del Signalling Server
+    private fun setupSignallingServer() {
         CoroutineScope(Dispatchers.Main).launch {
-            signalling = SignallingServer(applicationContext, liveCallback!!, serviceCallback)
-            signalling.connectToSignallingServer()
+            if (server == null)
+                server = SignalingServer(applicationContext, this@CallService, this@CallService)
+            server?.connect()
         }
-    }
-
-    private fun setupAudio() {
-        // Configurazione dell'Audio Manager
-        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        volume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
-        if (volume == 0) {
-            volume = 80
-        }
-        audioManager.isMicrophoneMute = false
-        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, volume, AudioManager.FLAG_SHOW_UI)
     }
 
     override fun onDestroy() {
+        Logger.log(TAG, "CallService destroyed")
         super.onDestroy()
-        // Chiudi tutte le connessioni quando il servizio viene distrutto
-        webRTC.stopWebrtc()
-        signalling.stopSignalling()
+
+        removeNotification()
+        stopSensorDataAcquisition()
+        webRTCManager?.stopCall()
+        server?.disconnect()
+
+        audioFeedbackManager.unload()
+
+        // The server will update the call status on reconnection
+        callData.isCallStarted = false
+        stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
-    object CallbackHandler {
-        var callback: LiveCallback? = null
+    /**
+     * Remove the notification channel
+     */
+    private fun removeNotification() {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.deleteNotificationChannel(NOTIFICATION_CHANNEL_ID)
     }
 
-    override fun startStreamingVideo(): Boolean {
-        return webRTC.startStreamingVideo()
+    /**
+     * Stop latitude and longitude data acquisition
+     */
+    private fun stopSensorDataAcquisition() {
+        Logger.log(TAG, "Stopping sensor data acquisition")
+
+        locationListener?.let {
+            val locationManager = getSystemService(LocationManager::class.java)
+            locationManager.removeUpdates(it)
+        }
+
+        locationListener = null
     }
 
-    override fun sendMessage(message: JSONObject) {
-        signalling.sendMessage(message)
+    override fun onStartStreaming(): Boolean {
+        return webRTCManager?.startStreaming() ?: run {
+            Logger.logError(TAG, "Could not start streaming; WebRTC not initialized")
+            false
+        }
     }
 
-    override fun offerReceived(message: JSONObject) {
-        webRTC.offerReceived(message)
+    override fun onOfferReceived(message: WebRTCOffer) {
+        webRTCManager?.onOfferReceived(message) ?: Logger.logError(TAG, "Could not handle offer; WebRTC not initialized")
     }
 
-    override fun answerReceived(message: JSONObject) {
-        webRTC.answerReceived(message)
+    override fun onIceCandidateReceived(candidate: IceCandidate) {
+        webRTCManager?.addIceCandidate(candidate) ?: Logger.logError(TAG, "Could not handle ICE candidate; WebRTC not initialized")
     }
 
-    override fun peerReceived(candidate: IceCandidate) {
-        webRTC.peerReceived(candidate)
+    override fun onReinitializeConnection() {
+        webRTCManager?.resetConnection() ?: Logger.logError(TAG, "Could not reinitialize connection; WebRTC not initialized")
     }
 
-    override fun restartCall() {
-        webRTC.restartCall()
+    override fun onStartGettingStats() {
+        webRTCManager?.startBitrateStatsAcquisition() ?: Logger.logError(TAG, "Could not start getting stats; WebRTC not initialized")
+    }
+
+    override fun onStopGettingStats() {
+        webRTCManager?.stopBitrateStatsAcquisition() ?: Logger.logError(TAG, "Could not stop getting stats; WebRTC not initialized")
+    }
+
+    override fun onMessageToSend(message: WebRTCMessage) {
+        server?.sendMessage(message) ?: Logger.logError(TAG, "Could not send message; SignalingServer not initialized")
+    }
+
+    override fun onConnectionStateChanged(state: PeerConnection.PeerConnectionState?) {
+        server?.saveWebRTCConnectionState(state) ?: Logger.logError(TAG, "Could not save connection state; SignalingServer not initialized")
+    }
+
+    override fun onPeerConnected(peer: CallEventListener.Peer) {
+        activityCallback?.onPeerConnected(peer)
+
+        audioFeedbackManager.playConnected()
+    }
+
+    override fun onPeerDisconnected(peer: CallEventListener.Peer) {
+        activityCallback?.onPeerDisconnected(peer)
+
+        audioFeedbackManager.playDisconnected()
+    }
+
+    override fun onCallStatusUpdate(callStatus: CallStatus) {
+        activityCallback?.onCallStatusUpdate(callStatus)
+
+        if (callStatus == CallStatus.Started)
+            cyclingSpeedFeedbackManager?.startFeedback()
+        else
+            cyclingSpeedFeedbackManager?.stopFeedback()
+    }
+
+    override fun onStatsUploadedToServer() {
+        activityCallback?.onStatsUploadedToServer()
+    }
+
+    override fun onUploadingStatsToServer() {
+        activityCallback?.onUploadingStatsToServer()
+    }
+
+    override fun onFailedToUploadStatsToServer() {
+        activityCallback?.onFailedToUploadStatsToServer()
+    }
+
+    override fun onCyclingSpeed(speed: Double) {
+        cyclingSpeedFeedbackManager?.onCyclingSpeedUpdate(speed)
+    }
+
+    fun onCallParameters(parameters: CallParameters) {
+        cyclingSpeedFeedbackManager?.stopFeedback()
+
+        cyclingSpeedFeedbackManager = CyclingSpeedFeedbackManager(
+            DiscreteFeedbackPolicy.Builder().run {
+                setSpeedQueueLength(parameters.speed_queue_length)
+                setFeedbackInterval(parameters.feedback_interval)
+                setStartDelay(parameters.feedback_delay)
+                setStopBelow(parameters.stop_below)
+                setChangeFactor(parameters.change_factor)
+                setExcludeSpeedOutliers(parameters.exclude_speed_outliers)
+                build()
+            },
+            audioFeedbackManager
+        )
     }
 }
