@@ -11,6 +11,7 @@
             android:layout_height="match_parent"
             android:layout_gravity="center_horizontal"
             android:orientation="vertical">
+
             <ImageView
                 android:contentDescription="@string/context_info"
                 android:id="@+id/info"
@@ -18,71 +19,71 @@
                 android:layout_width="35sp"
                 android:layout_height="35sp"
                 android:layout_marginEnd="15sp"
-                app:srcCompat="@drawable/info"
-                android:onClick="showAlertDialog"/>
+                app:srcCompat="@drawable/info"/>
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/status_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:text=""
+                android:text="@string/placeholder_text"
                 android:textAlignment="center"
                 android:textSize="25sp" />
 
-            <FrameLayout
+            <!-- Camera -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0sp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_gravity="center"
+                android:gravity="center">
 
-                <LinearLayout
+                <ImageView
+                    android:contentDescription="@string/context_smartphone"
+                    android:id="@+id/smartphone_img"
+                    android:layout_width="match_parent"
+                    android:layout_height="250sp"
+                    app:srcCompat="@drawable/smartphone_off" />
+
+                <TextView
+                    android:id="@+id/smartphone_connection_status"
+                    android:layout_gravity="center_horizontal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_gravity="center">
+                    android:textColor="@color/red"
+                    android:text="@string/not_connected"
+                    android:textSize="20sp"/>
 
-                    <ImageView
-                        android:contentDescription="@string/context_smartphone"
-                        android:id="@+id/cameraImage"
-                        android:layout_width="250sp"
-                        android:layout_height="250sp"
-                        app:srcCompat="@drawable/smartphone_off" />
-                    <TextView
-                        android:id="@+id/TVSmartphoneConnection"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/red"
-                        android:text="@string/not_connected"
-                        android:textSize="20sp"/>
-                </LinearLayout>
-            </FrameLayout>
-            <FrameLayout
+            </LinearLayout>
+
+            <!-- Headset -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0sp"
-                android:layout_weight="1">
-                <LinearLayout
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_gravity="center"
+                android:gravity="center">
+
+                <ImageView
+                    android:contentDescription="@string/context_headset"
+                    android:id="@+id/headset_img"
+                    android:layout_width="match_parent"
+                    android:layout_height="250sp"
+                    app:srcCompat="@drawable/headset_off" />
+
+                <TextView
+                    android:id="@+id/headset_connection_status"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_gravity="center_horizontal">
+                    android:layout_gravity="center"
+                    android:text="@string/not_connected"
+                    android:textColor="@color/red"
+                    android:textSize="20sp" />
 
-                    <ImageView
-                        android:contentDescription="@string/context_headset"
-                        android:id="@+id/HeadsetImage"
-                        android:layout_width="250sp"
-                        android:layout_height="250sp"
-                        app:srcCompat="@drawable/not_vr_heaset" />
-                    <TextView
-                        android:id="@+id/TVHeadsetConnection"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/red"
-                        android:text="@string/not_connected"
-                        android:textSize="20sp"/>
-                </LinearLayout>
-            </FrameLayout>
+            </LinearLayout>
+
         </LinearLayout>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </layout>

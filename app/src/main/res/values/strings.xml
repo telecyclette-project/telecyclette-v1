@@ -11,6 +11,23 @@
     <string name="context_mic">Icona di un microfono</string>
     <string name="context_volume">Icona del volume</string>
     <string name="connected">Connesso</string>
-    <string name="wait">In attesa…</string>
-    <string name="context_info">Icona delle informazioni</string>
+    <!-- Don't replace ... with …. The camera display does not support it. -->
+    <string name="waiting_peers">In attesa...</string>
+    <string name="call_started">Call in corso</string>
+    <string name="context_info">Informazioni sull\'applicazione</string>
+    <string name="permissions_denied">Permessi necessari</string>
+    <string name="stats_data_failed">Errore nell\'invio dei dati</string>
+    <string name="stats_data_saved">Dati inviati</string>
+    <string name="disconnected">Disconnesso</string>
+    <string name="connection_failed">Errore di connessione</string>
+    <!-- Don't replace ... with …. The camera display does not support it. -->
+    <string name="connecting_to_server">Connessione in corso...</string>
+    <string name="finish_message_permissions_denied">Required permissions not granted</string>
+    <string name="finish_message_connection_lost">Connection to signaling server lost</string>
+    <string name="finish_message_unknown_error">Unknown error</string>
+    <string name="permissions_missing">Permessi mancanti</string>
+
+    <string name="camera_code_alert_title">Info</string>
+    <string name="camera_code_alert_message">Codice videocamera: %1$s\nVersione del system: %2$s</string>
+    <string name="placeholder_text">PLACEHOLDER</string>
 </resources>

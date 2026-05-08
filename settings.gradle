@@ -10,8 +10,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven { url 'https://github.com/ricohapi/theta-plugin-library/raw/master/repository' }
     }
 }
 
-rootProject.name = "theta-plugin-webrtc-kotlin"
-include ':app', ':pluginlibrary'
+rootProject.name = "ThetaCamera"
+include ':app'
+//project(':pluginlibrary').projectDir = new File(rootDir, 'pluginlibrary/')
+//include ':pluginlibrary'
