@@ -1,0 +1,46 @@
+doctype html
+head
+meta(charset='UTF-8')
+meta(name='viewport' content='width=device-width, initial-scale=1.0')
+title Connection Configuration
+style.
+script(src='https://cdn.socket.io/4.7.4/socket.io.min.js')
+script(type='text/javascript' src=`${process.env.HTML_PATH}/js/cycling_speed_setter.js`)
+h1 Connection Configuration
+form#logForm
+    fieldset
+        label(for='speedQueueLength') Speed Queue Length:
+        input(type='number', id='speedQueueLength', placeholder='Speed Queue Length', value=20, min='1')
+
+        br
+
+        label(for='feedback') Feedback Interval (seconds):
+        input(type='number', id='feedback', placeholder='Feedback Interval', value=10, min='1')
+
+        br
+
+        label(for='feedbackDelay') Feedback Delay (seconds):
+        input(type='number', id='feedbackDelay', placeholder='Feedback Delay', value=30, min='0')
+
+        br
+
+        label(for='stopBelow') Stop Below:
+        input(type='number', id='stopBelow', placeholder='Stop Below', value=20, min='1')
+
+        br
+
+        label(for='changeFactor') Change Factor:
+        input(type='number', id='changeFactor', placeholder='Change Factor', value=0.2, min='0', max='1')
+
+        br
+
+        label(for='excludeSpeedOutliers') Exclude Speed Outliers:
+        input(type='checkbox', id='excludeSpeedOutliers')
+
+        br
+
+        button(type='button' onclick='update_connection_configuration()') Update
+
+    label(id='CLIENT_URL' hidden) #{process.env.CLIENT_URL}
+    label(id='API_ENDPOINT' hidden) #{process.env.API_ROUTE}
+    label(id='message')

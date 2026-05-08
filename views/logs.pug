@@ -1,0 +1,21 @@
+doctype html
+head
+meta(charset='UTF-8')
+meta(name='viewport' content='width=device-width, initial-scale=1.0')
+title Logs Downloader
+style.
+script(src='https://cdn.socket.io/4.7.4/socket.io.min.js')
+script(type='text/javascript' src=`${process.env.HTML_PATH}/js/logs_download.js`)
+h1 Logs download
+form#logForm
+    fieldset
+        label(for='sessionID') Enter session ID:
+        input(type='text', id="sessionID", placeholder='session ID')
+
+        br
+
+        button(type='button' onclick='download_logs()') Download
+
+    label(id='CLIENT_URL' hidden) #{process.env.CLIENT_URL}
+    label(id='API_ENDPOINT' hidden) #{process.env.API_ROUTE}
+    label(id="message")

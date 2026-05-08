@@ -3,13 +3,10 @@ html(lang="en")
     head
     meta(charset='UTF-8')
     meta(name='viewport' content='width=device-width, initial-scale=1.0')
-    title WebRTC Client
+    title #{client_name} WebRTC Client
     style()
     script(src="https://cdn.socket.io/4.7.4/socket.io.min.js")
-    script(type="text/javascript" src=`${process.env.HTML_PATH}/js/${client_name}.js`) 
-    //<script src="/socket.io/socket.io.js"></script>
-
-
+    script(type="text/javascript" src=`${process.env.HTML_PATH}/js/${client_name}.js`)
     body
         h1 Streaming
         fieldset
@@ -19,16 +16,16 @@ html(lang="en")
                 input(type="text" id="peerName" placeholder="Client name")
                 select#connConfig(name="connConfig")
                     option(value="" disabled selected) Choose the Servers
-                    option(value="default") Both servers  
-                    option(value="STUN") Only STUN 
+                    option(value="default") Both servers
+                    option(value="STUN") Only STUN
                     option(value="TURN") Only TURN
                 select#transportPolicyConfig(name="transportPolicyConfig")
                     option(value="" disabled selected) Choose the policy
-                    option(value="default") All candidates  
+                    option(value="default") All candidates
                     option(value="relay") Relay candidates
                 if client_name !== "Smartphone"
                     select#videoCodec(name="videoCodec")
-                        option(value="" disabled selected) Choose video codec 
+                        option(value="" disabled selected) Choose video codec
             div
                 label(for="clientSelection") #{client_name} Client Emulator
         fieldset
@@ -36,17 +33,19 @@ html(lang="en")
             div
                 button(id="joinBtn") Join room
                 button(id="stopBtn") Disconnect
-                button(id="liveBtn") Show streaming 
+                if client_name === "Smartphone"
+                    button(id="liveBtn") Show streaming
         if client_name === "VRHeadset"
             fieldset
-                legend Recording controls 
-                div 
-                button(id="startRecBtn") Start recording 
-                button(id="stopRecBtn") Stop recording 
+                legend Recording controls
+                div
+                button(id="startRecBtn") Start recording
+                button(id="stopRecBtn") Stop recording
                 label(id="recLbl" style="color: red;") Not Recording
-        label(id="URL" hidden) #{CLIENT_URL}
-        label(id="PATH" hidden) #{CLIENT_PATH}
-        div    
-            label#remoteVideoRes(for="remoteVideo") Video resolution 
+        label(id="CLIENT_URL" hidden) #{process.env.CLIENT_URL}
+        label(id="SOCKET_ENDPOINT" hidden) #{process.env.SOCKET_ROUTE}
+        label(id="API_ENDPOINT" hidden) #{process.env.API_ROUTE}
+        div
+            label#remoteVideoRes(for="remoteVideo") Not connected
         div
             video#remoteVideo(playsinline style="width: 80%; height: auto;")

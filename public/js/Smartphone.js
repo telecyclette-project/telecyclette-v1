@@ -11,8 +11,8 @@ function init() {
     "transportPolicyConfig",
   );
   const remoteVideo = document.querySelector("#remoteVideo");
-  const CLIENT_URL = document.getElementById("URL");
-  const CLIENT_PATH = document.getElementById("PATH");
+  const CLIENT_URL = document.getElementById("CLIENT_URL");
+  const SOCKET_ENDPOINT = document.getElementById("SOCKET_ENDPOINT");
 
   //VARIABLES FOR THE CONNECTION TO THE SIGNALING SERVER
 
@@ -35,7 +35,7 @@ function init() {
    * Temporary authentication token to access the Web Client
    * @type {string}
    */
-  const authToken = "TODO";
+  const authToken = "<YOUR_TOKEN_HERE>";
 
   //VARIABLES OF THE STREAMING
 
@@ -45,10 +45,11 @@ function init() {
    */
   let audioTrack;
   /**
-   * Data channel used to exchange data with the VR Headset Client
-   * @type {RTCDataChannel}
+   * Data channel for the communication
    */
-  let dataChannel;
+  const dataChannels = {
+    cycling_speed: null,
+  };
   /**
    * MediaStream object containing the incoming audio and video track,
    * used to set them as the source of the HTML video element
@@ -56,34 +57,36 @@ function init() {
    *
    */
   let combinedStream = new MediaStream();
-  /**
-   * Variavble used to check when you can actually start using the data
-   * channel (Unused for now and probably useless)
-   * @type {boolean}
-   */
-  let channelAvailable = false;
-
-  //SIGNALING SERVER CONNECTION FUNCTIONS
 
   //CONNECTION TO THE SIGNALING SERVER
+
+  const parsedClientURL = new URL(CLIENT_URL.textContent);
+  let socketPath = SOCKET_ENDPOINT.textContent;
+  if (socketPath.startsWith("/")) socketPath = socketPath.substring(1);
+  if (parsedClientURL.pathname.endsWith("/"))
+    socketPath = `${parsedClientURL.pathname}${socketPath}`;
+  else socketPath = `${parsedClientURL.pathname}/${socketPath}`;
 
   /**
    * Socket used to communicate with the Signaling Server
    * @type {Socket}
    */
-  const socket = io.connect(CLIENT_URL.textContent, {
-    path: CLIENT_PATH.textContent,
-    autoConnect: false,
-    //reconnect: true,
-    auth: {
-      token: authToken,
+  const socket = io.connect(
+    `${parsedClientURL.protocol}//${parsedClientURL.host}`,
+    {
+      path: socketPath,
+      autoConnect: false,
+      //reconnect: true,
+      auth: {
+        token: authToken,
+      },
+      query: {
+        peerID: peerID,
+        role: role,
+      },
+      transports: ["polling"],
     },
-    query: {
-      peerID: peerID,
-      role: role,
-    },
-    transports: ["polling"],
-  });
+  );
 
   //CONFIGURATION OF THE WEBRTC CONNECTION
 
@@ -108,10 +111,16 @@ function init() {
    */
   async function createAudioTrack() {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      });
       audioTrack = stream.getAudioTracks()[0];
       console.log(
-        `The audio track is ${audioTrack.enabled ? "enabled" : "disabled"}, ${audioTrack.readyState} and ${audioTrack.muted ? "muted" : "unmuted"}`,
+        `The audio track is ${
+          audioTrack.enabled ? "enabled" : "disabled"
+        }, ${audioTrack.readyState} and ${
+          audioTrack.muted ? "muted" : "unmuted"
+        }`,
       );
       if (audioTrack) {
         console.log("Audio track set");
@@ -129,37 +138,30 @@ function init() {
 
   /**
    * Handles the opening of a data channel
-   * @param {Event} ev - Opening event
+   * @param {string} dataChannelLabel
    */
-  function onOpenHandler(ev) {
-    channelAvailable = true;
-    console.log("Data channnel opened", ev);
-    function sendData() {
-      if (dataChannel !== undefined && dataChannel.readyState === "open") {
-        dataChannel.send(
-          "Now it's " + Date.now().toString() + " by the Camera",
-        );
-        dataChannel.send(JSON.stringify({ message: "EOF" }));
-      }
-    }
-    setTimeout(sendData, 2000);
+  function onDataChannelOpen(dataChannelLabel) {
+    console.log(`Data channel ${dataChannelLabel} opened`);
   }
 
   /**
    * Handles the closing of a data channel
-   * @param {Event} ev
+   * @param {string} dataChannelLabel
    */
-  function onCloseHandler(ev) {
-    channelAvailable = false;
-    console.log("Data channel closed", ev);
+  function onDataChannelClose(dataChannelLabel) {
+    console.log(`Data channel ${dataChannelLabel} closed`);
   }
 
   /**
    * Handles the incoming message
+   * @param {string} dataChannelLabel
    * @param {MessageEvent<any>} message
    */
-  function onMessageHandler(message) {
-    console.log("Message received:", message.data);
+  function onDataChannelMessage(dataChannelLabel, message) {
+    console.log(
+      `Data channel ${dataChannelLabel} received message:`,
+      message.data,
+    );
   }
 
   //HTML HELPER FUNCTIONS
@@ -182,8 +184,17 @@ function init() {
     console.log("Room and Peer's name:", room, peerID);
   }
 
-  function showPeerConnectionsConfig() {
-    console.log("Smartphone connection", peerConnection.getConfiguration());
+  function stopConnection() {
+    console.log("Stopping connection");
+
+    if (audioTrack !== undefined && audioTrack.readyState === "live")
+      audioTrack.stop();
+
+    for (const key in dataChannels) {
+      const dataChannel = dataChannels[key];
+      if (dataChannel && dataChannel.readyState === "open") dataChannel.close();
+      dataChannels[key] = null;
+    }
   }
 
   /**
@@ -195,7 +206,9 @@ function init() {
     switch (this.value) {
       case "STUN":
       case "default":
-        configuration.iceServers.push({ urls: "stun:stun.l.google.com:19302" });
+        configuration.iceServers.push({
+          urls: "stun:stun.l.google.com:19302",
+        });
         if (this.value === "STUN") break;
       case "TURN":
         configuration.iceServers.push(
@@ -225,7 +238,9 @@ function init() {
         );
         break;
       default:
-        configuration.iceServers.push({ urls: "stun:stun.l.google.com:19302" });
+        configuration.iceServers.push({
+          urls: "stun:stun.l.google.com:19302",
+        });
         break;
     }
     peerConnection.setConfiguration(configuration);
@@ -255,11 +270,8 @@ function init() {
   joinBtn.addEventListener("click", async () => {
     if (socket.connected) return console.log("Socket already connected");
     setPeerAndRoomNames();
-    showPeerConnectionsConfig();
     await createAudioTrack();
-    //listenToIncomingAudioVideoStreams()
     socket.connect();
-    console.log("Client connected");
     socket.emit("create or join", room);
   });
 
@@ -277,10 +289,6 @@ function init() {
    */
   stopBtn.addEventListener("click", () => {
     if (!socket.connected) return console.log("Client not connected yet");
-    if (audioTrack !== undefined && audioTrack.readyState === "live")
-      audioTrack.stop();
-    if (dataChannel !== undefined && dataChannel.readyState === "open")
-      dataChannel.close();
     combinedStream = new MediaStream(); //TODO controlla questa roba
     remoteVideo.srcObject = combinedStream;
     socket.emit("stop call", room);
@@ -303,7 +311,6 @@ function init() {
     if (!event.candidate)
       return console.log("ICE candidates gathering completed");
     if (!event.candidate.candidate) return;
-    console.log("Local ice candidates:", event);
     const iceMessage = {
       type: "candidate",
       room: room,
@@ -341,50 +348,49 @@ function init() {
       remoteVideo.srcObject = combinedStream;
     }
   };
-  /* peerConnection.ondatachannel = (ev) => {
-          const channelLabel = ev.channel.label
-          console.log('VR Headset Data channel received', channelLabel)
-          if (channelLabel === 'smartphoneData') {
-              dataChannel = ev.channel
-              dataChannel.onopen = onOpenHandler
-              dataChannel.onclose = onCloseHandler
-              dataChannel.onmessage = onMessageHandler
-          } else {
-              console.log('Data channel discarded', channelLabel)
-          }
-      } */
-  peerConnection.onicegatheringstatechange = function (state) {
-    console.log("Ice gathering state", state);
-  };
-  peerConnection.onicecandidateerror = function (error) {
-    console.log("Ice candidates error", error);
-  };
-  peerConnection.oniceconnectionstatechange = function (connectionState) {
-    console.log("Ice connection state", connectionState);
-  };
-  peerConnection.onnegotiationneeded = function (negotiation) {
-    console.log("Negotiation needed", negotiation);
-  };
-  peerConnection.onsignalingstatechange = function (signalingState) {
-    console.log("Signaling state changed", signalingState);
+  peerConnection.ondatachannel = (event) => {
+    const dataChannel = event.channel;
+    console.log(`Data channel ${dataChannel.label} created by the headset`);
+
+    if (dataChannels[dataChannel.label] === undefined) {
+      console.error(`Data channel ${dataChannel.label} not found`);
+      return;
+    }
+
+    event.channel.onopen = (event) =>
+      onDataChannelOpen(dataChannel.label, event);
+    event.channel.onclose = (event) =>
+      onDataChannelClose(dataChannel.label, event);
+    event.channel.onmessage = (event) =>
+      onDataChannelMessage(dataChannel.label, event);
+    dataChannels[dataChannel.label] = dataChannel;
   };
   peerConnection.onconnectionstatechange = function (event) {
-    if (peerConnection.connectionState === "connected") {
-      console.log("Connection established!");
-    }
+    console.log("Connection state:", peerConnection.connectionState);
+  };
+  peerConnection.onicecandidateerror = function (event) {
+    console.error(
+      `ICE Candidate Error: ${event.errorText} (code: ${event.errorCode})`,
+    );
+    console.error(event);
+  };
+  peerConnection.oniceconnectionstatechange = function (connectionState) {
+    console.log(`ICE Connection State Change: ${this.iceConnectionState}`);
+  };
+  peerConnection.onicegatheringstatechange = function (state) {
+    console.log(`ICE Gathering State Change: ${this.iceGatheringState}`);
+  };
+  peerConnection.onnegotiationneeded = function (negotiation) {
+    console.log("Negotiation needed");
+  };
+  peerConnection.onsignalingstatechange = function (signalingState) {
+    console.log(`Connection state: ${this.connectionState}`);
   };
 
   //SOCKET LISTENERS
 
   function handleIncomingCandidate(message) {
-    console.log(
-      "Remote ICE candidate from",
-      message.sender,
-      "to",
-      message.receiver,
-      ":",
-      message,
-    );
+    console.log(`Candidate received from ${message.sender}`);
     peerConnection.addIceCandidate(
       new RTCIceCandidate({
         sdpMLineIndex: message.label,
@@ -404,9 +410,9 @@ function init() {
         type: "answer",
         room: room,
         receiver: "VR Headset",
+        sender: "Smartphone",
         sdp: sessionDescription.sdp,
       };
-      console.log("Local answer:", answer);
       socket.emit("message", answer);
     } catch (error) {
       console.log(
@@ -420,6 +426,8 @@ function init() {
    * Function to manage the incoming messages from the server based on their `type` property
    */
   socket.on("message", async (message) => {
+    if (message.receiver !== "Smartphone") return;
+
     switch (message.type) {
       case "candidate":
         if (message.receiver !== "Smartphone") return;
@@ -430,7 +438,6 @@ function init() {
         await handleIncomingOffer(message);
         break;
       default:
-        console.log("Message", message);
         break;
     }
   });
@@ -467,5 +474,11 @@ function init() {
   });
   socket.on("reconnect_failed", function () {
     console.log("Reconnection Failed");
+  });
+  socket.on("stop call", function () {
+    stopConnection();
+  });
+  socket.on("connect", function () {
+    console.log("Socket connect to signaling server");
   });
 }

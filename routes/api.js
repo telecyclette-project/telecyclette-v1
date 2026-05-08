@@ -1,28 +1,34 @@
-//this file is used to manage all the possible api. The code that runs on each endpoint is managed
-//by the controller file
 const express = require("express");
 
-const controller = require("../controller/apiContr");
-const { authorization } = require("../middleware/isAuth");
-const { saveFile } = require("../middleware/fileUpload");
+const connection_controller = require("../controller/connection");
+const cycling_speed_controller = require("../controller/cycling_speed");
+const logs_controller = require("../controller/logs");
+const { save_file } = require("../middleware/file_upload");
 
 const router = express.Router();
 
-//ENDPOINTS
+// Endpoints:
+// Base URL: https://develop.ewlab.di.unimi.it/telecyclette/api/
 
-//POST /connection
-router.post("/connection", authorization, controller.createConnection);
+// GET /connection/config
+router.get("/connection/config", connection_controller.get_config);
 
-//DELETE /connection
-router.delete("/connection", authorization, controller.stopConnection);
+// POST /connection/config
+router.post("/connection/config", connection_controller.save_config);
 
-//GET /connections
-router.get("/connections", authorization, controller.getConnections);
+// GET /cycling-speed/config
+router.get("/cycling-speed/config", cycling_speed_controller.get_config);
 
-//GET /session-data
-router.get("/session-data/:fileName", controller.serveFile);
+// POST /cycling-speed/config
+router.post("/cycling-speed/config", cycling_speed_controller.save_config);
 
-//POST /session-data
-router.post("/session-data", saveFile, controller.handleFile);
+// GET /session-data/search/:sessionID
+router.get("/session-data/search/:sessionID", logs_controller.search_files);
+
+// GET /session-data/:filename
+router.get("/session-data/:filename", logs_controller.serve_file);
+
+// POST /session-data
+router.post("/session-data", save_file, logs_controller.handle_file);
 
 module.exports = router;

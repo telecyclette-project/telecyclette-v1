@@ -1,62 +1,72 @@
-const sh = require("./socketHandler");
-const db = require("../database/database");
-const authToken = "TODO";
-/**Map that keeps track of the room and the rool of each peer connected
- * @type {Map<string, string[]}
- */
-const roomsMap = new Map();
+const sh = require("./socket_handler");
+const authToken = process.env.AUTH_TOKEN || "<YOUR_TOKEN_HERE>";
 
 /**
- * Represent the socket connection
+ * Map that keeps track of the active rooms and the role of each connected peer
+ * @type {Map<string, string[]>}
+ */
+const peersToRoomsMap = new Map();
+
+/**
+ * Map that keeps track of the call status of each room: true if a call is ongoing, false otherwise
+ * @type {Map<string, boolean>}
+ */
+const roomsStatus = new Map();
+
+/**
+ * Handles socket connections and events
  * @param {import('socket.io').Server} io - Server socket
  */
 module.exports = (io) => {
-    //middleware to authenticate user
+    // Middleware to authenticate the user
     io.use((socket, next) => {
-        if (socket.handshake.auth.token == authToken) {
+        const token = socket.handshake.auth.token;
+        if (token === authToken) {
             console.log("Client authenticated!");
             return next();
-        } else {
-            console.log("Client unauthorized!");
-            console.log("Socket not authorized:", socket);
-            return next(new Error("Client not authorized!"));
         }
+        console.log("Client unauthorized!");
+        console.log("Socket not authorized:", socket);
+        return next(new Error("Client not authorized!"));
     });
 
-    /*
-      socket.broadcast.to(room).emit() sends the message to everybody in the room except the sender
-      io.to(room).emit() sends the message to everyone in the room including the sender
-      socket.emit() sends a message back to the client that sent the original message
-      */
-
+    /**
+     * Event listeners for socket connections
+     *
+     * socket.broadcast.to(room).emit() sends the message to everybody in the room except the sender
+     * io.to(room).emit() sends the message to everyone in the room including the sender
+     * socket.emit() sends a message back to the client that sent the original message
+     */
     io.on("connection", (socket) => {
-        console.log(
-            `User ${socket.handshake.query.peerID} (${socket.id}) connected!`,
+        const peerID = socket.handshake.query.peerID;
+        console.log(`User ${peerID} (${socket.id}) connected!`);
+
+        // Register event handlers
+        socket.on(
+            "create or join",
+            sh.onCreateOrJoinHandler(io, socket, peersToRoomsMap, roomsStatus)
         );
-        socket.on("create or join", sh.onCreateOrJoinHandler(io, socket, roomsMap));
         socket.on("message", sh.onMessageHandler(socket));
         socket.on(
             "members",
-            sh.onMembersHandler(io.sockets.adapter.rooms, roomsMap),
+            sh.onMembersHandler(io.sockets.adapter.rooms, peersToRoomsMap)
         );
-        socket.on("start call", (room) => {
-            io.to(room).emit("start call");
-        });
-        socket.on("stop call", (room) => {
-            io.to(room).emit("stop call");
-        });
+        socket.on("start call", sh.onStartCall(io, roomsStatus));
+        socket.on("stop call", sh.onStopCall(io, roomsStatus));
         socket.on("session data available", (room) => {
-            socket.broadcast
-                .to(room)
-                .emit("session data available", socket.handshake.query.role);
+            const role = socket.handshake.query.role;
+            console.log(`Session data available from ${role} in room ${room}`);
+            socket.broadcast.to(room).emit("session data available", role);
         });
         socket.on("username", (room, username) => {
+            console.log(`Received username "${username}" for room ${room}`);
             socket.broadcast.to(room).emit("username", username);
         });
-        socket.on("file name", (room, fileName) => {
-            socket.broadcast.to(room).emit("file name", fileName);
-        });
-        socket.on("disconnect", sh.onDisconnectHandler(io, socket, roomsMap));
+        socket.on("file name", sh.onFilenameHandler(socket));
+        socket.on(
+            "disconnect",
+            sh.onDisconnectHandler(io, socket, peersToRoomsMap, roomsStatus)
+        );
         socket.on("connect_error", (error) => {
             console.log(`Connection error: ${error.message}`);
         });
