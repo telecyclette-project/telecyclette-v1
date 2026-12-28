@@ -1,0 +1,165 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|c:\\cds\\curprojects\\telecyclette\\lab\\videotelecyclette.1.1\\assets\\scripts\\cds\\questlinkupscalegovernor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\cds\\questlinkupscalegovernor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\assets\\scripts\\cds\\rearviewmirror360.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\cds\\rearviewmirror360.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\UnityVLCPlayer\\VLCPlayer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\UnityVLCPlayer\\VLCPlayer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\assets\\scripts\\cds\\augmentedgaze.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\cds\\augmentedgaze.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\assets\\scripts\\sensor\\sensormodule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\sensor\\sensormodule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\assets\\scripts\\cds\\appstart.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\cds\\appstart.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\assets\\scripts\\cds\\logsave.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\cds\\logsave.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\assets\\scripts\\cds\\fanmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\cds\\fanmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\assets\\scripts\\cds\\speedcontrol.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4D66F866-3881-255A-95AF-FF3891C5A4FA}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\cds\\speedcontrol.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "QuestLinkUpscaleGovernor.cs",
+              "DocumentMoniker": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\QuestLinkUpscaleGovernor.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\CdS\\QuestLinkUpscaleGovernor.cs",
+              "ToolTip": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\QuestLinkUpscaleGovernor.cs*",
+              "RelativeToolTip": "Assets\\Scripts\\CdS\\QuestLinkUpscaleGovernor.cs*",
+              "ViewState": "AgIAAIEAAAAAAAAAAAAawJAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-27T07:57:25.363Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "RearViewMirror360.cs",
+              "DocumentMoniker": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\RearViewMirror360.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\CdS\\RearViewMirror360.cs",
+              "ToolTip": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\RearViewMirror360.cs",
+              "RelativeToolTip": "Assets\\Scripts\\CdS\\RearViewMirror360.cs",
+              "ViewState": "AgIAAK4AAAAAAAAAAAAawLkAAAA4AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-26T10:59:04.925Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "VLCPlayer.cs",
+              "DocumentMoniker": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\UnityVLCPlayer\\VLCPlayer.cs",
+              "RelativeDocumentMoniker": "Assets\\UnityVLCPlayer\\VLCPlayer.cs",
+              "ToolTip": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\UnityVLCPlayer\\VLCPlayer.cs",
+              "RelativeToolTip": "Assets\\UnityVLCPlayer\\VLCPlayer.cs",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-16T10:11:14.76Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "FanManager.cs",
+              "DocumentMoniker": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\FanManager.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\CdS\\FanManager.cs",
+              "ToolTip": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\FanManager.cs",
+              "RelativeToolTip": "Assets\\Scripts\\CdS\\FanManager.cs",
+              "ViewState": "AQIAADIAAAAAAAAAAAAiwFAAAABLAAAA",
+              "Icon": "00000000-0000-0000-0000-000000000000.000000|iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAFQSURBVFhH7dMxS1tRGAbgJxaLhAv\u002BgkwdrFsRmixituDaRe/ioGQIAX\u002BCYycJheLsYkUy\u002BA8cOriYLJKhWeKgGQKlDnWO3g7hBm16Na1DQr3Pdj44h\u002B97zzmkUqmXLvN74fzyPILa1xpodBugf9cH\u002BVweHG0ePdh7/fM6gsLnAujsdDKP1WMz9xeTMOymddWKYP3LOijkBh1v5bfA/Nw8aH9vg/B9\u002BGDCpU9Lg4OeMPtqlntJTE8C5cNyBL2bHqhv1EEQBCPv5E\u002BS7jqpHpt4AsMGmt2mZreptFBSWigJgiAz7vTPMfEEhhMuflyMYHt5G1SL1bGm/39\u002Bwdr\u002BWgS3d7fguHw8VgKxpNeeVI9NTwJnF2cRhAchWH27CsJ3g3V8d61eC1RWKn\u002BVUJLpSSB28u0kgr3TPdD50QHZ11lQfFMEux92R/b\u002Bi4knkEqlUr8A2bZ7vC/u8lQAAAAASUVORK5CYII=",
+              "WhenOpened": "2024-07-09T11:55:14.856Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "SensorModule.cs",
+              "DocumentMoniker": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\Sensor\\SensorModule.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\Sensor\\SensorModule.cs",
+              "ToolTip": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\Sensor\\SensorModule.cs",
+              "RelativeToolTip": "Assets\\Scripts\\Sensor\\SensorModule.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAxwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-06-24T10:24:45.496Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "AppStart.cs",
+              "DocumentMoniker": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\AppStart.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\CdS\\AppStart.cs",
+              "ToolTip": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\AppStart.cs",
+              "RelativeToolTip": "Assets\\Scripts\\CdS\\AppStart.cs",
+              "ViewState": "AgIAACkAAAAAAAAAAAAAwGUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-05-27T17:29:16.36Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "SpeedControl.cs",
+              "DocumentMoniker": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\SpeedControl.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\CdS\\SpeedControl.cs",
+              "ToolTip": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\SpeedControl.cs",
+              "RelativeToolTip": "Assets\\Scripts\\CdS\\SpeedControl.cs",
+              "ViewState": "AQIAADEAAAAAAAAAAAAgwEYAAAA+AAAA",
+              "Icon": "00000000-0000-0000-0000-000000000000.000000|iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAFQSURBVFhH7dMxS1tRGAbgJxaLhAv\u002BgkwdrFsRmixituDaRe/ioGQIAX\u002BCYycJheLsYkUy\u002BA8cOriYLJKhWeKgGQKlDnWO3g7hBm16Na1DQr3Pdj44h\u002B97zzmkUqmXLvN74fzyPILa1xpodBugf9cH\u002BVweHG0ePdh7/fM6gsLnAujsdDKP1WMz9xeTMOymddWKYP3LOijkBh1v5bfA/Nw8aH9vg/B9\u002BGDCpU9Lg4OeMPtqlntJTE8C5cNyBL2bHqhv1EEQBCPv5E\u002BS7jqpHpt4AsMGmt2mZreptFBSWigJgiAz7vTPMfEEhhMuflyMYHt5G1SL1bGm/39\u002Bwdr\u002BWgS3d7fguHw8VgKxpNeeVI9NTwJnF2cRhAchWH27CsJ3g3V8d61eC1RWKn\u002BVUJLpSSB28u0kgr3TPdD50QHZ11lQfFMEux92R/b\u002Bi4knkEqlUr8A2bZ7vC/u8lQAAAAASUVORK5CYII=",
+              "WhenOpened": "2024-06-17T12:13:07.109Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "LogSave.cs",
+              "DocumentMoniker": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\LogSave.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\CdS\\LogSave.cs",
+              "ToolTip": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\LogSave.cs",
+              "RelativeToolTip": "Assets\\Scripts\\CdS\\LogSave.cs",
+              "ViewState": "AQIAABYAAAAAAAAAAAAgwBoAAAAAAAAA",
+              "Icon": "00000000-0000-0000-0000-000000000000.000000|iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAFQSURBVFhH7dMxS1tRGAbgJxaLhAv\u002BgkwdrFsRmixituDaRe/ioGQIAX\u002BCYycJheLsYkUy\u002BA8cOriYLJKhWeKgGQKlDnWO3g7hBm16Na1DQr3Pdj44h\u002B97zzmkUqmXLvN74fzyPILa1xpodBugf9cH\u002BVweHG0ePdh7/fM6gsLnAujsdDKP1WMz9xeTMOymddWKYP3LOijkBh1v5bfA/Nw8aH9vg/B9\u002BGDCpU9Lg4OeMPtqlntJTE8C5cNyBL2bHqhv1EEQBCPv5E\u002BS7jqpHpt4AsMGmt2mZreptFBSWigJgiAz7vTPMfEEhhMuflyMYHt5G1SL1bGm/39\u002Bwdr\u002BWgS3d7fguHw8VgKxpNeeVI9NTwJnF2cRhAchWH27CsJ3g3V8d61eC1RWKn\u002BVUJLpSSB28u0kgr3TPdD50QHZ11lQfFMEux92R/b\u002Bi4knkEqlUr8A2bZ7vC/u8lQAAAAASUVORK5CYII=",
+              "WhenOpened": "2024-06-11T19:59:26.079Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "AugmentedGaze.cs",
+              "DocumentMoniker": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\AugmentedGaze.cs",
+              "RelativeDocumentMoniker": "Assets\\Scripts\\CdS\\AugmentedGaze.cs",
+              "ToolTip": "C:\\CDS\\CurProjects\\TELECYCLETTE\\LAB\\VideoTelecyclette.1.1\\Assets\\Scripts\\CdS\\AugmentedGaze.cs",
+              "RelativeToolTip": "Assets\\Scripts\\CdS\\AugmentedGaze.cs",
+              "ViewState": "AgIAACQAAAAAAAAAAAAuwDMAAABQAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-06-19T16:58:14.137Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

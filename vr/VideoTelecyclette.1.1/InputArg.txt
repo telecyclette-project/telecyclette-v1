@@ -1,0 +1,16 @@
+C:/CDS/CurProjects/TELECYCLETTE/LAB/Rec/AudioVideoStream/
+F6_G8_H1_L3_M5_N1_O1_P1_V5.MP4.mp4
+C:/CDS/CurProjects/TELECYCLETTE/LAB/Rec/CadenceStream/Coospo_ID_40_SESSION_17.csv
+C:/CDS/CurProjects/TELECYCLETTE/LAB/Rec/GazeStream/Head_ID_40_SESSION_17.txt
+C:/CDS/CurProjects/TELECYCLETTE/LAB/Rec/GazeStream/Eye_ID_40_SESSION_17.bin
+C:/CDS/CurProjects/TELECYCLETTE/LAB/Rec/GeoStream/Geoloc_ID_40_SESSION_17.csv
+C:/CDS/CurProjects/TELECYCLETTE/LAB/Rec/GeoStream/Conn_ID_40_SESSION_17.csv
+30
+0
+1
+2
+2
+1
+1
+false
+false

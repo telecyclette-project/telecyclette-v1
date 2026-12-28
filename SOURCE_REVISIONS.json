@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "visibility": "public",
+  "description": "Assemble Telecyclette v1 public component repositories",
+  "components": {
+    "camera": {
+      "repository": "https://github.com/telecyclette-project/Telecyclette-Camera.git",
+      "selectedRef": "refs/heads/master",
+      "selectedCommit": "25f91c13f95d5f94b9ad0b00b706263adb793cf4",
+      "importedRefs": [
+        {
+          "sourceRef": "refs/heads/master",
+          "targetRef": "refs/heads/camera/master",
+          "object": "25f91c13f95d5f94b9ad0b00b706263adb793cf4"
+        }
+      ]
+    },
+    "smartphone": {
+      "repository": "https://github.com/telecyclette-project/Telecyclette-Smartphone.git",
+      "selectedRef": "refs/heads/master",
+      "selectedCommit": "3110475f9da5328751d135e7b6ad80caadd2282f",
+      "importedRefs": [
+        {
+          "sourceRef": "refs/heads/master",
+          "targetRef": "refs/heads/smartphone/master",
+          "object": "3110475f9da5328751d135e7b6ad80caadd2282f"
+        }
+      ]
+    },
+    "server": {
+      "repository": "https://github.com/telecyclette-project/Telecyclette-Server.git",
+      "selectedRef": "refs/heads/main",
+      "selectedCommit": "b832ddf8b56f8b39d8ccd20a1ce9d590574bc04d",
+      "importedRefs": [
+        {
+          "sourceRef": "refs/heads/main",
+          "targetRef": "refs/heads/server/main",
+          "object": "b832ddf8b56f8b39d8ccd20a1ce9d590574bc04d"
+        }
+      ]
+    },
+    "vr": {
+      "repository": "https://github.com/telecyclette-project/Telecyclette-VR.git",
+      "selectedRef": "refs/heads/main",
+      "selectedCommit": "7424613b1393773d5408472a6412a08c37991358",
+      "importedRefs": [
+        {
+          "sourceRef": "refs/heads/main",
+          "targetRef": "refs/heads/vr/main",
+          "object": "7424613b1393773d5408472a6412a08c37991358"
+        }
+      ]
+    }
+  },
+  "branchLayout": "main/develop are complete monorepo snapshots. Component-prefixed refs preserve original trees and commit IDs."
+}

@@ -1,0 +1,11 @@
+.vscode
+
+node_modules/
+ecosystem.config.js
+.env
+
+logs/
+out/
+
+uploads/
+*.json

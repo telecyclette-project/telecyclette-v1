@@ -1,0 +1,102 @@
+doctype html
+head
+meta(charset='UTF-8')
+meta(name='viewport' content='width=device-width, initial-scale=1.0')
+title Connection Configuration
+style.
+script(src='https://cdn.socket.io/4.7.4/socket.io.min.js')
+script(type='text/javascript' src=`${process.env.HTML_PATH}/js/connection_setter.js`)
+h1 Connection Configuration
+form#logForm
+    fieldset
+        label(for='defaultTargetBitrateMbps') Initial Target Bitrate (Mbps):
+        input(type='number', id='defaultTargetBitrateMbps', placeholder='Mbps', value=15, min='1')
+
+        br
+
+        label(for='targetBitrateMinMbps') Target Bitrate Min (Mbps):
+        input(type='number', id='targetBitrateMinMbps', placeholder='Mbps', value=5, min='0')
+
+        br
+
+        label(for='targetBitrateMaxMbps') Target Bitrate Max (Mbps):
+        input(type='number', id='targetBitrateMaxMbps', placeholder='Mbps', value=40, min='0')
+
+        br
+
+        label(for='targetResolution') Target Resolution:
+        select(id='targetResolution')
+            option(value='2K' selected) 2K
+            option(value='4K') 4K
+
+        br
+
+        label(for='targetFps') Target FPS:
+        input(type='number', id='targetFps', placeholder='FPS', value=24, min='1')
+
+        br
+
+        label(for='preferredCodec') Preferred Codec:
+        select(id='preferredCodec')
+            option(value='H264' selected) H264
+            option(value='VP8') VP8
+            option(value='VP9') VP9
+            option(value='AV1') AV1
+
+        br
+
+        label(for='fpsQueueLength') FPS Queue Length:
+        input(type='number', id='fpsQueueLength', placeholder='FPS Queue Length', value=10, min='1')
+
+        br
+
+        label(for='adjustInterval') Adjust Interval (seconds):
+        input(type='number', id='adjustInterval', placeholder='Adjust Interval', value=5, min='1')
+
+        br
+
+        label(for='adjustmentsDelay') Adjustments Delay (seconds):
+        input(type='number', id='adjustmentsDelay', placeholder='Adjustments Delay', value=30, min='0')
+
+        br
+
+        label(for='fpsSuperLow') FPS Super Low:
+        input(type='number', id='fpsSuperLow', placeholder='FPS Super Low', value=10, min='0')
+
+        br
+
+        label(for='fpsLow') FPS Low:
+        input(type='number', id='fpsLow', placeholder='FPS Low', value=15, min='0')
+
+        br
+
+        label(for='fpsHigh') FPS High:
+        input(type='number', id='fpsHigh', placeholder='FPS High', value=20, min='0')
+
+        br
+
+        label(for='reduceDrasticFactor') Reduce Drastic Factor:
+        input(type='number', id='reduceDrasticFactor', placeholder='Reduce Drastic Factor', value=0.5, min='0', max='1', step='0.05')
+
+        br
+
+        label(for='reduceModerateFactor') Reduce Moderate Factor:
+        input(type='number', id='reduceModerateFactor', placeholder='Reduce Moderate Factor', value=0.8, min='0', max='1', step='0.05')
+
+        br
+
+        label(for='increaseModerateFactor') Increase Moderate Factor:
+        input(type='number', id='increaseModerateFactor', placeholder='Increase Moderate Factor', value=1.2, min='1.0', step='0.05')
+
+        br
+
+        label(for='excludeFpsOutliers') Exclude FPS Outliers:
+        input(type='checkbox', id='excludeFpsOutliers')
+
+        br
+
+        button(type='button' onclick='update_connection_configuration()') Update
+
+    label(id='CLIENT_URL' hidden) #{process.env.CLIENT_URL}
+    label(id='API_ENDPOINT' hidden) #{process.env.API_ROUTE}
+    label(id='message')

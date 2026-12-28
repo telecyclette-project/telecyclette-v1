@@ -1,0 +1,69 @@
+<resources>
+    <string name="app_name">Telecyclette</string>
+
+    <!-- Setup -->
+    <string name="camera_code_request">Inserisci il codice della stanza:</string>
+    <string name="camera_code">Codice della camera</string>
+    <string name="username_request">Inserisci il tuo nome e cognome:</string>
+    <string name="username_placeholder">Mario Rossi</string>
+
+    <!-- Utils -->
+    <string name="confirm">Conferma</string>
+    <string name="placeholder_text">PLACEHOLDER</string>
+
+    <!-- Call Activity -->
+    <string name="permissions_denied">Permessi necessari</string>
+    <string name="camera">Camera:</string>
+    <string name="headset">Visore:</string>
+    <string name="start_call">Inizio Chiamata</string>
+    <string name="stop_call">Fine Chiamata</string>
+
+    <!-- Call status -->
+    <string name="connected">Connesso</string>
+    <string name="not_connected">Non Connesso</string>
+    <string name="waiting_peers">In attesa…</string>
+    <string name="connection_lost">Connessione persa</string>
+    <string name="connecting_to_server">Connessione in corso…</string>
+    <string name="call_started">Chiamata in corso</string>
+
+    <!-- Accessibility descriptions -->
+    <string name="context_microphone">Attiva o disattiva il microfono</string>
+    <string name="context_volume">Attiva o disattiva l\'audio</string>
+    <string name="context_info">Informazioni sull\'applicazione</string>
+    <string name="context_camera_disconnected_info">Come connettere la camera</string>
+    <string name="context_headset_disconnected_info">Come connettere il visore</string>
+    <string name="context_chiamata">Pulsante per avviare e interrompere la chiamata</string>
+
+    <!-- Info dialog -->
+    <string name="info_alert_title">Info</string>
+    <string name="info_alert_message">Codice stanza: %1$s\nVersione del sistema: %2$s</string>
+    <string name="change_room_code">Reset</string>
+
+    <!-- Stats data success/failure -->
+    <string name="stats_data_saved">Dati inviati</string>
+    <string name="stats_data_failed">Errore nell\'invio dei dati</string>
+
+    <!-- Stop call dialog -->
+    <string name="stop_call_dialog_title">Interrompi chiamata</string>
+    <string name="stop_call_dialog_message">Vuoi interrompere la chiamata?</string>
+
+    <!-- Connection dialog -->
+    <string name="connection_info_dialog">Istruzioni per la connesione</string>
+    <string name="headset_reconnection_info">Contattare la casa di riposo tramite il proprio cellulare per verificare se vi sono problemi di connessione.</string>
+    <string name="camera_reconnection_info">Verificare che la camera sia connessa all\'hotspot del cellulare e tenere premuto il pulsante Mode sulla camera per riavviare l\'applicazione. Nel caso la camera non risultasse comunque connessa riavviare la camera tenendo premuto il pulsante d\'accensione.</string>
+
+    <!-- Notification -->
+    <string name="notification_title">Telecyclette</string>
+    <string name="notification_message">Servizio in esecuzione</string>
+
+    <!-- PermissionsFragment -->
+    <string name="open_settings">Apri le impostazioni</string>
+    <string name="permissions_explanation">Perché questa applicazione possa funzionare correttamente abbiamo bisogno di alcune autorizzazioni.\n\nPer favore, concedi i permessi necessari.</string>
+    <string name="permissions_title">Permessi necessari</string>
+
+    <!-- OfflineFragment -->
+    <string name="no_connection_title">Nessuna connessione</string>
+    <string name="no_connection">Connessione al server assente o instabile.\n\nVerifica la tua connessione e riprova.</string>
+    <string name="reconnect">Riconnetti</string>
+
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/call_navigation"
+    app:startDestination="@id/permissionsFragment">
+
+    <fragment
+        android:id="@+id/onlineFragment"
+        android:name="it.unimi.thetasmartphone.view.fragments.OnlineFragment"
+        android:label="fragment_online"
+        tools:layout="@layout/fragment_online" />
+
+    <fragment
+        android:id="@+id/offlineFragment"
+        android:name="it.unimi.thetasmartphone.view.fragments.OfflineFragment"
+        android:label="fragment_offline"
+        tools:layout="@layout/fragment_offline"/>
+    <fragment
+        android:id="@+id/permissionsFragment"
+        android:name="it.unimi.thetasmartphone.view.fragments.PermissionsFragment"
+        android:label="fragment_permissions"
+        tools:layout="@layout/fragment_permissions" />
+</navigation>

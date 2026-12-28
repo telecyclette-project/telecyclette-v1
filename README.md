@@ -1,46 +1,16 @@
-# Telecyclette Camera Application
+# Telecyclette v1
 
-Android camera plug-in for the [Telecyclette Project](https://www.telecyclette.eu/the-project/). The app runs on a Ricoh Theta camera and:
+Public source monorepo for the original Telecyclette system, assembled from the published component repositories of the Telecyclette project.
 
-- connects to the signaling server over Socket.IO
-- establishes a WebRTC session for live streaming
-- streams camera video and audio to the remote peers
-- reports connection and call status back to the UI
-- records sensor and connection statistics during a call
+| Folder | Component |
+| --- | --- |
+| `camera/` | Ricoh THETA Z1 application |
+| `smartphone/` | Android cyclist application |
+| `server/` | Signaling server and browser test clients |
+| `vr/` | Unity indoor client |
 
-## Project structure
+The initial `main` snapshot contains only the code available in the four public component repositories. `SOURCE_REVISIONS.json` records their URLs and exact revisions. Original public component branches retain their original commit IDs under component prefixes.
 
-- `app/` - Android application module containing the camera plug-in
-- `app/src/main/java/it/unimi/thetacamera/` - application code
-- `app/src/main/res/` - layouts, drawables, strings, and other Android resources
-- `pluginlibrary/` - vendored Theta plug-in library sources and tests, kept for reference in the repository tree
+The active Unity project is `vr/StreamingTelecyclette`. Open the Android applications from their component folders. Refer to the component READMEs for their existing requirements and setup instructions. Install Git LFS and run `git lfs pull` after cloning so historical Unity package assets are available.
 
-## Requirements
-
-- Android Studio with the Android SDK installed
-- A Ricoh Theta device that supports the Theta plug-in framework
-- Network access to the signaling server used by the Telecyclette system
-- The Theta plug-in library dependency available through the configured Maven repository
-
-The project uses the Gradle Android application plugin and targets Android 15 / API 35.
-
-## Configuration
-
-The app expects a signaling token resource, inside `app/src/main/java/it/unimi/thetacamera/newtork/SignalingServer.kt`.
-
-## Permissions
-
-The app requests the following Android permissions:
-
-- `CAMERA`
-- `RECORD_AUDIO`
-- `INTERNET`
-- `ACCESS_NETWORK_STATE`
-- `CHANGE_NETWORK_STATE`
-- `ACCESS_WIFI_STATE`
-- `READ_EXTERNAL_STORAGE`
-- `WRITE_EXTERNAL_STORAGE`
-
-# The Telecyclette Project
-
-More info about the Telecyclette Project can be found at https://www.telecyclette.eu/the-project/.
+Published distributions and their installation notes can be attached to this repository's releases. The initial import records the published source state and does not certify a newly tested release.
