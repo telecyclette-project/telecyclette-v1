@@ -52,5 +52,5 @@
       ]
     }
   },
-  "branchLayout": "main/develop are complete monorepo snapshots. Component-prefixed refs preserve original trees and commit IDs."
+  "branchLayout": "main is the complete public monorepo snapshot. Component-prefixed refs preserve original trees and commit IDs."
 }
